@@ -22,6 +22,23 @@ export interface StaticBlogPost {
 
 export const STATIC_BLOG_POSTS: StaticBlogPost[] = [
   {
+    "$id": "6a3d03d700316df241ca",
+    "slug": "greatest-kenyan-hiphop-albums-of-all-time",
+    "title": "Greatest Kenyan Hiphop/rap Albums of All Time",
+    "excerpt": "My opinion on what I think are the greatest Kenyan hiphop/rap albums of all time.",
+    "author": "Omolo",
+    "publishedAt": "2026-06-25T10:00:00.000Z",
+    "updatedAt": "2026-09-26T10:00:00.000Z",
+    "tags": [
+      "kenya",
+      "hiphop",
+      "rap"
+    ],
+    "readTime": 1,
+    "coverImage": "https://fra.cloud.appwrite.io/v1/storage/buckets/blog-images/files/6a3d0eeb0031e84f8d0e/view?project=6a3290500003e21b7fe1",
+    "content": "## 1. Nimefika - E-sir\n<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/album/1RVxOpg4el29fG6mTIb6rS?utm_source=generator&si=6ced58ddceea4c09\" width=\"100%\" height=\"352\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>\n\nHis debut and only album but he came with hit after hit. He managed to incorporate various sounds from pure rapping in **Lyrical Tongue Twister** to incorporating R&B in **Moss Moss** he executed everything superbly. With greater songs from the beginning to the end **E-sir** left us with a lyrical masterpiece which I can confidently declare the best Kenyan hip-hop/rap album."
+  },
+  {
     "$id": "43",
     "slug": "open-kenyan-language-datasets-kencorpus-tafsiri-thiomi-guide",
     "title": "Open Kenyan Language Datasets: Kencorpus, Project Tafsiri & Modern NLP",
@@ -1142,7 +1159,7 @@ export const STATIC_BLOG_POSTS: StaticBlogPost[] = [
 
 export const BLOG_SLUG_ALIASES: Record<string, string> = {
   "kplc-prepaid-electricity-tokens-tariffs-kenya-2026": "kplc-prepaid-tokens-tariff-bands-guide-kenya-2026",
-  "kuccps-weighted-cluster-points-formula-guide": "understanding-kuccps-cluster-points",
+  "kuccps-weighted-cluster-points-formula-guide": "understanding-kuccps-cluster-points"
 };
 
 export function getStaticBlogPost(slug: string): StaticBlogPost | undefined {

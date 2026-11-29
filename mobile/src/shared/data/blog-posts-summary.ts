@@ -12,6 +12,20 @@ export interface StaticBlogPostSummary {
 
 export const STATIC_BLOG_POST_SUMMARIES: StaticBlogPostSummary[] = [
   {
+    "slug": "greatest-kenyan-hiphop-albums-of-all-time",
+    "title": "Greatest Kenyan Hiphop/rap Albums of All Time",
+    "excerpt": "My opinion on what I think are the greatest Kenyan hiphop/rap albums of all time.",
+    "author": "Omolo",
+    "publishedAt": "2026-06-25T10:00:00.000Z",
+    "updatedAt": "2026-09-26T10:00:00.000Z",
+    "tags": [
+      "kenya",
+      "hiphop",
+      "rap"
+    ],
+    "readTime": 1
+  },
+  {
     "slug": "open-kenyan-language-datasets-kencorpus-tafsiri-thiomi-guide",
     "title": "Open Kenyan Language Datasets: Kencorpus, Project Tafsiri & Modern NLP",
     "excerpt": "How commercially permissive Kenyan language text corpora—including Kencorpus, Project Tafsiri v2.0, WOLD Swahili, Tsammalex Kikuyu, Lingua-Connect Giriama, Google SMOL/GATITOS, and The Thiomi Dataset—power KenyaHub's 23 dictionaries and interactive courses.",
