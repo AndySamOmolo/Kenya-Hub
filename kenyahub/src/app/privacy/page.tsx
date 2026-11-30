@@ -63,7 +63,7 @@ export default function PrivacyPage() {
         Privacy Policy
       </h1>
       <p className="text-xs text-text-muted mt-1.5 mb-8">
-        Last Revision: November 2026 · Compliant with the Kenya Data Protection Act (No. 24 of 2019), GDPR &amp; Google Consent Mode v2
+        Last Revision: November 2026 · This policy describes KenyaHub's current privacy practices and consent controls.
       </p>
 
       <div className="space-y-8 text-sm text-text-secondary leading-relaxed">
@@ -231,10 +231,13 @@ export default function PrivacyPage() {
           </p>
           <ul className="mt-3 space-y-2.5 ml-4 list-disc text-text-muted">
             <li>
-              <strong className="text-text-secondary">Google AdMob SDK &amp; Advertising ID (AAID):</strong> The current offline Android release build does not bundle the Google Mobile Ads (AdMob) SDK and explicitly removes the <code className="font-mono text-gold">AD_ID</code> permission. If mobile ads are enabled in a future update, Google UMP consent will be requested before any ad identifier is accessed.
+              <strong className="text-text-secondary">Google AdMob SDK &amp; Advertising ID (AAID):</strong> The Android app uses Google Mobile Ads for clearly labeled native advertising and occasional interstitial ads at a user-initiated return from a tool. The SDK may process device and ad interaction information, including the Android Advertising ID where permitted, under Google&apos;s privacy terms.
             </li>
             <li>
-              <strong className="text-text-secondary">Google UMP SDK Consent (Future Ad Releases):</strong> When mobile ads are enabled in a future release (publisher ID <code className="font-mono text-gold">pub-5895990873842803</code>, verified at <code className="font-mono text-gold">https://kenyahub.me/app-ads.txt</code>), users in the EEA, UK, Switzerland, and applicable US states will be presented with Google&apos;s certified User Messaging Platform (UMP) SDK consent dialog before any personalized ads are requested, with an in-app Manage Ad Privacy option.
+              <strong className="text-text-secondary">Google UMP SDK Consent:</strong> The app checks consent status with Google&apos;s certified User Messaging Platform (UMP) SDK at launch and requests ads only when UMP reports that requests are permitted. Users in regulated regions receive the applicable consent flow and can reopen privacy choices using the in-app Manage Ad Privacy option. The publisher&apos;s authorized seller record is available at <code className="font-mono text-gold">https://kenyahub.me/app-ads.txt</code>.
+            </li>
+            <li>
+              <strong className="text-text-secondary">Rewarded Ads:</strong> The rewarded ad unit is not currently shown; no reward is offered or required to access KenyaHub features.
             </li>
             <li>
               <strong className="text-text-secondary">Resetting or Limiting AAID:</strong> You can reset or delete your Android Advertising ID at any time in Android Settings under <strong className="text-text-secondary">Settings → Google → Ads</strong>.
@@ -355,7 +358,7 @@ export default function PrivacyPage() {
         </section>
 
         <p className="text-xs text-text-muted pt-4 border-t border-border">
-          Last Revision: November 2026 · Compliant with the Kenya Data Protection Act (No. 24 of 2019), Google AdSense Programme Policies, Google EU User Consent Policy &amp; Google Consent Mode v2
+          Last Revision: November 2026 · This policy describes KenyaHub's current privacy practices and consent controls.
         </p>
       </div>
     </div>

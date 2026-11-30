@@ -186,7 +186,6 @@ export function applyGoogleConsent(prefs: CookiePreferences) {
   if (!prefs.advertising) {
     expireCookieNames(["__gads", "__gpi", "__eoi"]);
   }
-  // Advertising consent & cookies are managed by Google certified CMP (IAB TCF v2.4)
 }
 
 export default function CookieConsent() {
@@ -286,7 +285,7 @@ export default function CookieConsent() {
                 Manage cookie preferences
               </p>
               <p className="text-[0.7rem] text-text-secondary mt-0.5 leading-relaxed">
-                Essential storage is always active. Choose optional GA4 analytics preferences. Ad consent in applicable regions is managed by Google's certified Privacy & Messaging dialog.{" "}
+                Essential storage is always active. Choose optional GA4 analytics preferences. Ad requests stay disabled until you accept advertising cookies. Where displayed, Google's Privacy &amp; Messaging dialog provides additional regional choices.{" "}
                 <a
                   href="https://policies.google.com/technologies/partner-sites"
                   target="_blank"

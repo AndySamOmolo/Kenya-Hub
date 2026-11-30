@@ -1,13 +1,23 @@
 import { Platform } from "react-native";
 
-/** Set EXPO_PUBLIC_ADMOB_BANNER_ANDROID in .env / EAS secrets after registering KenyaHub in Google AdMob. */
 const PROD_UNIT_RE = /^ca-app-pub-5895990873842803\/\d{10}$/;
+export const USE_ADMOB_TEST_ADS =
+  __DEV__ || process.env.EXPO_PUBLIC_ADMOB_USE_TEST_ADS === "true";
+
 function sanitizeProdUnitId(raw: string | undefined): string | undefined {
   if (!raw) return undefined;
   const trimmed = raw.trim();
   return PROD_UNIT_RE.test(trimmed) ? trimmed : undefined;
 }
 
+export const ADMOB_INTERSTITIAL_UNIT_ID =
+  "ca-app-pub-5895990873842803/2625133957";
+export const ADMOB_NATIVE_UNIT_ID = "ca-app-pub-5895990873842803/9511599796";
+/** Keep inactive until the app defines a clear, voluntary user reward. */
+export const ADMOB_REWARDED_UNIT_ID =
+  "ca-app-pub-5895990873842803/7943754290";
+
+/** Set EXPO_PUBLIC_ADMOB_BANNER_ANDROID in .env / EAS secrets if a banner unit is registered. */
 export const ADMOB_BANNER_UNIT_ID: string | undefined =
   Platform.OS === "android"
     ? sanitizeProdUnitId(process.env.EXPO_PUBLIC_ADMOB_BANNER_ANDROID)
@@ -21,37 +31,7 @@ export interface MobileAdsState {
   requestNonPersonalizedAdsOnly: boolean;
 }
 
-import type { ComponentType } from "react";
-
-interface ConsentInfoResult {
-  isConsentFormAvailable?: boolean;
-  canRequestAds: boolean;
-  privacyOptionsRequirementStatus: string;
-}
-
-interface GmaModule {
-  default: () => { initialize: () => Promise<unknown> };
-  AdsConsent: {
-    requestInfoUpdate: () => Promise<ConsentInfoResult>;
-    loadAndShowConsentFormIfRequired: () => Promise<ConsentInfoResult>;
-    showPrivacyOptionsForm: () => Promise<ConsentInfoResult>;
-  };
-  AdsConsentPrivacyOptionsRequirementStatus: {
-    REQUIRED: string;
-  };
-  BannerAd: ComponentType<{
-    unitId: string;
-    size: string;
-    requestOptions?: { requestNonPersonalizedAdsOnly?: boolean };
-    onAdFailedToLoad?: () => void;
-  }>;
-  BannerAdSize: {
-    ANCHORED_ADAPTIVE_BANNER: string;
-  };
-  TestIds: {
-    ADAPTIVE_BANNER: string;
-  };
-}
+type GmaModule = typeof import("react-native-google-mobile-ads");
 
 let cachedModule: GmaModule | null | undefined;
 let initPromise: Promise<MobileAdsState> | null = null;
@@ -62,6 +42,22 @@ let currentState: MobileAdsState = {
   privacyOptionsRequired: false,
   requestNonPersonalizedAdsOnly: true,
 };
+const stateListeners = new Set<(state: MobileAdsState) => void>();
+
+function updateMobileAdsState(next: MobileAdsState) {
+  currentState = next;
+  stateListeners.forEach((listener) => listener(next));
+}
+
+export function subscribeToMobileAdsState(
+  listener: (state: MobileAdsState) => void
+): () => void {
+  stateListeners.add(listener);
+  listener(currentState);
+  return () => {
+    stateListeners.delete(listener);
+  };
+}
 
 export function getMobileAdsModule(): GmaModule | null {
   if (Platform.OS === "web") return null;
@@ -87,13 +83,13 @@ export async function initializeMobileAdsWithConsent(): Promise<MobileAdsState> 
   initPromise = (async () => {
     const gma = getMobileAdsModule();
     if (!gma) {
-      currentState = {
+      updateMobileAdsState({
         sdkAvailable: false,
         initialized: false,
         canRequestAds: false,
         privacyOptionsRequired: false,
         requestNonPersonalizedAdsOnly: true,
-      };
+      });
       return currentState;
     }
 
@@ -103,7 +99,9 @@ export async function initializeMobileAdsWithConsent(): Promise<MobileAdsState> 
     let privacyOptionsRequired = false;
 
     try {
-      const consentInfo = await AdsConsent.requestInfoUpdate();
+      const consentInfo = await AdsConsent.requestInfoUpdate({
+        tagForUnderAgeOfConsent: false,
+      });
       if (consentInfo.isConsentFormAvailable) {
         const formResult = await AdsConsent.loadAndShowConsentFormIfRequired();
         canRequestAds = formResult.canRequestAds;
@@ -116,8 +114,10 @@ export async function initializeMobileAdsWithConsent(): Promise<MobileAdsState> 
           consentInfo.privacyOptionsRequirementStatus ===
           AdsConsentPrivacyOptionsRequirementStatus.REQUIRED;
       }
-    } catch {
-      // Offline or UMP unavailable: do not crash app boot; fall back to non-blocking state
+    } catch (error) {
+      if (__DEV__) {
+        console.warn("Ad consent is unavailable; ad requests remain disabled.", error);
+      }
       canRequestAds = false;
       privacyOptionsRequired = false;
     }
@@ -127,28 +127,28 @@ export async function initializeMobileAdsWithConsent(): Promise<MobileAdsState> 
       try {
         await mobileAds().initialize();
         initialized = true;
-      } catch {
+      } catch (error) {
+        if (__DEV__) console.warn("Google Mobile Ads SDK initialization failed.", error);
         initialized = false;
       }
     }
 
     let requestNonPersonalizedAdsOnly = true;
     try {
-      if (typeof (AdsConsent as any).getUserChoices === "function") {
-        const choices = await (AdsConsent as any).getUserChoices();
-        requestNonPersonalizedAdsOnly = !Boolean(choices?.selectPersonalizedAds);
-      }
-    } catch {
+      const choices = await AdsConsent.getUserChoices();
+      requestNonPersonalizedAdsOnly = !choices.createAPersonalisedAdsProfile;
+    } catch (error) {
+      if (__DEV__) console.warn("Unable to read ad consent choices.", error);
       requestNonPersonalizedAdsOnly = true;
     }
 
-    currentState = {
+    updateMobileAdsState({
       sdkAvailable: true,
       initialized,
       canRequestAds,
       privacyOptionsRequired,
       requestNonPersonalizedAdsOnly,
-    };
+    });
     if (!initialized) {
       initPromise = null;
     }
@@ -163,16 +163,28 @@ export async function showAdPrivacyOptionsForm(): Promise<boolean> {
   if (!gma) return false;
   try {
     const result = await gma.AdsConsent.showPrivacyOptionsForm();
-    currentState = {
+    let requestNonPersonalizedAdsOnly = true;
+    try {
+      const choices = await gma.AdsConsent.getUserChoices();
+      requestNonPersonalizedAdsOnly =
+        !choices.createAPersonalisedAdsProfile;
+    } catch (error) {
+      if (__DEV__) console.warn("Unable to read updated ad consent choices.", error);
+    }
+    const state: MobileAdsState = {
       ...currentState,
       canRequestAds: result.canRequestAds,
+      initialized: result.canRequestAds && currentState.initialized,
       privacyOptionsRequired:
         result.privacyOptionsRequirementStatus ===
         gma.AdsConsentPrivacyOptionsRequirementStatus.REQUIRED,
+      requestNonPersonalizedAdsOnly,
     };
-    if (result.canRequestAds && !currentState.initialized) {
+    updateMobileAdsState(state);
+    initPromise = null;
+    if (result.canRequestAds && !state.initialized) {
       await gma.default().initialize();
-      currentState = { ...currentState, initialized: true };
+      updateMobileAdsState({ ...state, initialized: true });
     }
     return true;
   } catch {

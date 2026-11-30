@@ -34,6 +34,7 @@ import type { ToolCategory } from "../../src/shared/lib/types";
 import matatuData from "../../src/shared/data/matatu-routes.json";
 import { ThemedIcon, ThemedIconBadge } from "../../src/components/ThemedIcon";
 import { useAppLanguage, translateCategoryDescription, translateCategoryName, translateToolShortTitle } from "../../src/lib/i18n";
+import { CompliantNativeAdCard } from "../../src/components/CompliantNativeAdCard";
 
 function toolEmojiToIonicon(emoji?: string): string {
   const clean = (emoji || "").replace(/[\uFE0F]/g, "").trim();
@@ -828,6 +829,11 @@ export default function ToolsScreen() {
         removeClippedSubviews={false}
         ListHeaderComponent={toolsListHeader}
         renderItem={renderToolItem}
+        ListFooterComponent={
+          filtered.length > 0 && !query.trim()
+            ? CompliantNativeAdCard
+            : null
+        }
         ListEmptyComponent={
           !showMatatuHubCard ? (
             <View style={styles.emptyWrap}>

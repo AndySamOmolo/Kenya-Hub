@@ -41,6 +41,7 @@ import toolGuidesData from "../../src/shared/data/tool-guides.json";
 import toolDataSources from "../../src/shared/data/tool-data-sources.json";
 import { DynamicIcon } from "../../src/components/DynamicIcon";
 import { BlogMarkdownContent } from "../../src/components/home/HomeHelpers";
+import { useCompliantToolExitAd } from "../../src/components/useCompliantToolExitAd";
 
 // Lazy-loaded Interactive Tools (resolved on demand per slug to avoid parsing all 50 tools on mount)
 function getToolComponent(slug: string): React.ComponentType<any> | null {
@@ -314,6 +315,16 @@ export default function ToolDetailScreen() {
   const safeTop = Math.max(insets.top, Platform.OS === "android" ? StatusBar.currentHeight ?? 24 : 0);
   const effectiveSlug = slug === "cbc-grade-age" ? "cbc-curriculum" : slug;
   const tool = TOOLS.find((item) => item.slug === effectiveSlug);
+  const runExit = useCompliantToolExitAd(tool?.slug ?? null);
+  const handleBack = useCallback(() => {
+    runExit(() => {
+      if (router.canGoBack()) {
+        router.back();
+      } else {
+        router.replace("/(tabs)");
+      }
+    });
+  }, [router, runExit]);
   const sourceMeta = tool
     ? (
         toolDataSources.tools as Record<
@@ -497,7 +508,7 @@ export default function ToolDetailScreen() {
             Tool not found
           </Text>
           <Pressable
-            onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)"))}
+            onPress={handleBack}
             style={pressableStyle([
               styles.backButton,
               { backgroundColor: theme.gold },
@@ -612,7 +623,7 @@ export default function ToolDetailScreen() {
           categoryInfo?.name.toUpperCase() ||
           tool.category.replace("-", " & ").toUpperCase()
         }
-        onBack={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)"))}
+        onBack={handleBack}
         rightAction={
           <Pressable
             onPress={toggleSaved}

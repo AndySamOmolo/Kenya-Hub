@@ -2,6 +2,19 @@
 /calculators                           /tools/                                       301
 /calculators/*                         /tools/:splat                                 301
 
+/tools/cbc-grade-age/                  /tools/cbc-curriculum/                       301
+/tools/cbc-grade-age                   /tools/cbc-curriculum/                       301
+/tools/cbc-grade-age/*                 /tools/cbc-curriculum/                       301
+/tools/agrovet-finder/                 /tools/livestock-vaccine-calendar/            301
+/tools/agrovet-finder                  /tools/livestock-vaccine-calendar/            301
+/tools/agrovet-finder/*                /tools/livestock-vaccine-calendar/            301
+/matatu/nairobi/route-14-cbd-githurai/ /matatu/nairobi/route-45-cbd-githurai/        301
+/matatu/nairobi/route-14-cbd-githurai  /matatu/nairobi/route-45-cbd-githurai/        301
+/matatu/nairobi/route-105-cbd-syokimau/ /matatu/nairobi/route-110-cbd-syokimau/      301
+/matatu/nairobi/route-105-cbd-syokimau /matatu/nairobi/route-110-cbd-syokimau/       301
+/matatu/nairobi/route-126-cbd-kiambu/  /matatu/nairobi/route-100-cbd-kiambu/         301
+/matatu/nairobi/route-126-cbd-kiambu   /matatu/nairobi/route-100-cbd-kiambu/         301
+
 /tools/nhif-hospital-finder            /county/                                      301
 /tools/nhif-hospital-finder/*          /county/                                      301
 /tools/kenya-postal-codes              /county/                                      301

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-25T10:47:12.867Z",
-  "mobileTsxFilesScanned": 55,
+  "generatedAt": "2026-11-30T15:25:09.729Z",
+  "mobileTsxFilesScanned": 56,
   "toolsWired": "50/50",
   "languagesWired": 23,
   "statutoryJsonParity": "58/58",
@@ -467,9 +467,9 @@
     },
     {
       "domain": "hooks",
-      "name": "Zero Rules of Hooks violations across all 55 mobile .tsx files",
+      "name": "Zero Rules of Hooks violations across all 56 mobile .tsx files",
       "status": "pass",
-      "detail": "Scanned 55 .tsx files; found 0 violations"
+      "detail": "Scanned 56 .tsx files; found 0 violations"
     },
     {
       "domain": "theme",
@@ -547,7 +547,7 @@
       "domain": "ergonomics",
       "name": "No overlong static TextInput placeholders (>48ch) across mobile screens",
       "status": "pass",
-      "detail": "Scanned 55 .tsx files; 0 placeholders exceed 48 chars"
+      "detail": "Scanned 56 .tsx files; 0 placeholders exceed 48 chars"
     },
     {
       "domain": "mobile-ux",

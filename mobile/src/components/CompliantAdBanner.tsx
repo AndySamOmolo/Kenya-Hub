@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTheme } from "../theme";
 import {
+  USE_ADMOB_TEST_ADS,
   getMobileAdsModule,
   getMobileAdsState,
   initializeMobileAdsWithConsent,
@@ -45,7 +46,9 @@ export function CompliantAdBanner({
 
   const adsState = getMobileAdsState();
   const { BannerAd, BannerAdSize, TestIds } = gma;
-  const resolvedUnitId = __DEV__ ? TestIds.ADAPTIVE_BANNER : unitId;
+  const resolvedUnitId = USE_ADMOB_TEST_ADS
+    ? TestIds.ADAPTIVE_BANNER
+    : unitId;
   if (!resolvedUnitId) return null;
 
   return (

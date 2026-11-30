@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Stack, ErrorBoundaryProps, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Appearance, Platform, StyleSheet, Text, TextInput, View, Pressable } from "react-native";
@@ -30,6 +30,7 @@ import {
 } from "../src/theme";
 import { VerifiedAudioPlayer } from "../src/components/VerifiedAudioPlayer";
 import { AppLanguageProvider } from "../src/lib/i18n";
+import { initializeMobileAdsWithConsent } from "../src/lib/mobile-ads";
 
 
 // Cap compounded OS + in-app font scaling so text never overflows cards, pills, or tab bars
@@ -42,6 +43,12 @@ try {
 
 function LayoutContent({ fontsLoaded }: { fontsLoaded: boolean }) {
   const { theme, isDark, themeReady, themeConfig } = useTheme();
+
+  useEffect(() => {
+    if (fontsLoaded && themeReady) {
+      void initializeMobileAdsWithConsent();
+    }
+  }, [fontsLoaded, themeReady]);
 
   if (!fontsLoaded || !themeReady) {
     return (

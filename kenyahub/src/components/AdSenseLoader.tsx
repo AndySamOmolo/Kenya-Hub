@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { readStoredConsent } from "./CookieConsent";
 
 const MIN_PUBLISHER_TEXT_CHARS = 800;
 const ADSENSE_SCRIPT_SRC =
@@ -161,6 +162,12 @@ export default function AdSenseLoader() {
         return false;
       }
 
+      const consent = readStoredConsent();
+      if (!consent.hasDecision || !consent.preferences.advertising) {
+        setAdSensePausedState(true);
+        return false;
+      }
+
       if (
         document.querySelector('[data-error-page="true"]') ||
         document.querySelector('[data-adsense-pause="true"]')
@@ -190,6 +197,8 @@ export default function AdSenseLoader() {
       if (debounceTimer) clearTimeout(debounceTimer);
       debounceTimer = setTimeout(evaluatePageCompliance, 250);
     };
+    const handleConsentUpdate = () => scheduleEvaluation();
+    window.addEventListener("kh-cookie-consent-updated", handleConsentUpdate);
 
     const runInitialEvaluation = () => {
       if (cancelled) return;
@@ -217,7 +226,10 @@ export default function AdSenseLoader() {
 
     setAdSensePausedState(true);
     if (isBlockedRoute(pathname)) {
-      return () => { cancelled = true; };
+      return () => {
+        cancelled = true;
+        window.removeEventListener("kh-cookie-consent-updated", handleConsentUpdate);
+      };
     } else if (typeof win.requestIdleCallback === "function") {
       idleCallbackId = win.requestIdleCallback(runInitialEvaluation, { timeout: 1500 });
     } else {
@@ -232,6 +244,7 @@ export default function AdSenseLoader() {
       if (initialTimer) clearTimeout(initialTimer);
       if (debounceTimer) clearTimeout(debounceTimer);
       mutationObserver?.disconnect();
+      window.removeEventListener("kh-cookie-consent-updated", handleConsentUpdate);
     };
   }, [pathname]);
 

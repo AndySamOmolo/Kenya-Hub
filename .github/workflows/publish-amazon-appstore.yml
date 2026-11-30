@@ -1,15 +1,18 @@
 name: Publish Android APK (Amazon Appstore & GitHub)
 
 on:
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
     inputs:
       version_name:
-        description: "Release versionName (e.g. 1.0.1 — leave blank to keep build.gradle)"
+        description: "Release versionName (e.g. 1.0.1; tag builds use the v* tag)"
         required: false
         default: ""
         type: string
       version_code:
-        description: "Integer versionCode (leave blank to auto-use GitHub run number + 10)"
+        description: "Integer versionCode (leave blank to auto-generate a monotonic code)"
         required: false
         default: ""
         type: string
@@ -40,7 +43,7 @@ concurrency:
 
 jobs:
   build-and-publish:
-    name: Build Signed APK & Publish to Amazon Appstore
+    name: Build Production APK & Publish to Amazon Appstore
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -85,46 +88,92 @@ jobs:
         working-directory: mobile
         run: npm run audit:mobile:all
 
+      - name: Typecheck production mobile code
+        working-directory: mobile
+        run: npm run typecheck
+
       - name: Bump Android versionCode & versionName for release
         env:
           INPUT_VERSION_CODE: ${{ inputs.version_code }}
           INPUT_VERSION_NAME: ${{ inputs.version_name }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
           RUN_NUMBER: ${{ github.run_number }}
         run: |
           python3 - << 'PYEOF'
           import os, re
           from pathlib import Path
+          import subprocess
 
           gradle_path = Path("mobile/android/app/build.gradle")
           src = gradle_path.read_text(encoding="utf-8")
 
+          existing_match = re.search(r"versionCode\s+(\d+)", src)
+          if not existing_match:
+              raise SystemExit("Could not read the existing Android versionCode")
+          existing_vc = int(existing_match.group(1))
+
           raw_vc = os.environ.get("INPUT_VERSION_CODE", "").strip()
-          import subprocess; vc = int(raw_vc) if raw_vc.isdigit() else (int(subprocess.check_output(["git", "rev-list", "--count", "HEAD"], text=True).strip()) + 500)
+          if raw_vc and not raw_vc.isdigit():
+              raise SystemExit("version_code must contain digits only")
+          if raw_vc:
+              vc = int(raw_vc)
+          else:
+              subprocess.run(["git", "fetch", "origin", "main"], check=True)
+              if os.environ.get("EVENT_NAME") == "push":
+                  subprocess.run(
+                      ["git", "merge-base", "--is-ancestor", "HEAD", "origin/main"],
+                      check=True,
+                  )
+              main_commit_count = int(
+                  subprocess.check_output(
+                      ["git", "rev-list", "--count", "origin/main"], text=True
+                  ).strip()
+              )
+              run_number = int(os.environ["RUN_NUMBER"])
+              vc = max(existing_vc + 1, 500 + main_commit_count + run_number)
+          if vc <= existing_vc or vc > 2_100_000_000:
+              raise SystemExit(
+                  f"versionCode must be greater than {existing_vc} and no more than 2100000000"
+              )
           src, n_vc = re.subn(r"versionCode\s+\d+", f"versionCode {vc}", src, count=1)
           assert n_vc == 1, "Could not update versionCode in build.gradle"
 
           raw_vn = os.environ.get("INPUT_VERSION_NAME", "").strip()
+          if not raw_vn and os.environ.get("EVENT_NAME") == "push":
+              tag = os.environ.get("REF_NAME", "")
+              if not tag.startswith("v"):
+                  raise SystemExit("Automatic production releases require a v-prefixed tag")
+              raw_vn = tag[1:]
           if raw_vn:
+              if not re.fullmatch(r"\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?", raw_vn):
+                  raise SystemExit("version_name must be a semantic version such as 1.2.3")
               src, n_vn = re.subn(r'versionName\s+"[^"]+"', f'versionName "{raw_vn}"', src, count=1)
               assert n_vn == 1, "Could not update versionName in build.gradle"
 
           gradle_path.write_text(src, encoding="utf-8")
-          print(f"Configured release build: versionCode={vc}, versionName={raw_vn or '(unchanged)'}")
+          print(f"Configured production build: versionCode={vc}, versionName={raw_vn or '(unchanged)'}")
           PYEOF
 
       - name: Decode Android Release Keystore
         id: keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          MYAPP_UPLOAD_STORE_PASSWORD: ${{ secrets.MYAPP_UPLOAD_STORE_PASSWORD }}
+          MYAPP_UPLOAD_KEY_ALIAS: ${{ secrets.MYAPP_UPLOAD_KEY_ALIAS }}
+          MYAPP_UPLOAD_KEY_PASSWORD: ${{ secrets.MYAPP_UPLOAD_KEY_PASSWORD }}
         run: |
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > mobile/android/app/release.keystore
-            echo "has_keystore=true" >> "$GITHUB_OUTPUT"
-            echo "Decoded release keystore successfully."
-          else
-            echo "has_keystore=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::ANDROID_KEYSTORE_BASE64 secret is not set. Building with debug keystore."
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || \
+             [ -z "$MYAPP_UPLOAD_STORE_PASSWORD" ] || \
+             [ -z "$MYAPP_UPLOAD_KEY_ALIAS" ] || \
+             [ -z "$MYAPP_UPLOAD_KEY_PASSWORD" ]; then
+            echo "::error::Production publishing requires all Android release signing secrets."
+            exit 1
           fi
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > mobile/android/app/release.keystore
+          test -s mobile/android/app/release.keystore
+          echo "has_keystore=true" >> "$GITHUB_OUTPUT"
+          echo "Decoded release keystore successfully."
 
       - name: Make gradlew executable
         working-directory: mobile/android
@@ -135,6 +184,7 @@ jobs:
         env:
           NODE_ENV: production
           NODE_OPTIONS: --max-old-space-size=4096
+          EXPO_PUBLIC_ADMOB_USE_TEST_ADS: "false"
           MYAPP_UPLOAD_STORE_FILE: ${{ steps.keystore.outputs.has_keystore == 'true' && 'release.keystore' || '' }}
           MYAPP_UPLOAD_STORE_PASSWORD: ${{ secrets.MYAPP_UPLOAD_STORE_PASSWORD }}
           MYAPP_UPLOAD_KEY_ALIAS: ${{ secrets.MYAPP_UPLOAD_KEY_ALIAS }}
@@ -169,7 +219,7 @@ jobs:
           fi
 
       - name: Publish signed APK to Amazon Appstore
-        if: ${{ inputs.publish_to_amazon_appstore }}
+        if: ${{ github.event_name == 'push' || inputs.publish_to_amazon_appstore }}
         env:
           AMAZON_CLIENT_ID: ${{ secrets.AMAZON_CLIENT_ID }}
           AMAZON_CLIENT_SECRET: ${{ secrets.AMAZON_CLIENT_SECRET }}
