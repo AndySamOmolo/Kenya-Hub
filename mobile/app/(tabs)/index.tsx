@@ -27,6 +27,7 @@ import {
   parseSavedTools,
   serializeSavedTools,
   getThemedCardStyle,
+  getThemedChipStyle,
   getThemedInputStyle,
 } from "../../src/theme";
 import {
@@ -1078,10 +1079,7 @@ export default function HomeScreen() {
                 accessibilityLabel={`${pinnedTools.length} saved tools`}
                 style={pressableStyle([
                   styles.savedCountPill,
-                  {
-                    backgroundColor: theme.surfaceContainerHigh,
-                    borderColor: theme.outlineVariant,
-                  },
+                  getThemedChipStyle(theme, themeConfig, themeMetrics).container,
                 ])}
               >
                 <ThemedIcon name="bookmark" size={14} color={theme.gold} scaleWithTheme={false} />
@@ -1133,13 +1131,13 @@ export default function HomeScreen() {
                 accessibilityLabel={`Browse all ${TOOLS.length} tools`}
                 style={[
                   styles.searchCountChip,
-                  { backgroundColor: theme.primaryContainer },
+                  getThemedChipStyle(theme, themeConfig, themeMetrics, true).container,
                 ]}
               >
                 <Text
                   style={[
                     styles.searchCountChipText,
-                    { color: theme.onPrimaryContainer },
+                    { color: getThemedChipStyle(theme, themeConfig, themeMetrics, true).textColor }
                   ]}
                 >
                   {TOOLS.length}

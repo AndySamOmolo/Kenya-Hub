@@ -132,6 +132,18 @@ const containerBackdrops = (theme) => {
 
 const configVariants = [
   { name: "base", config: {} },
+  {
+    name: "container-free surfaces",
+    config: {
+      surfaceStyle: "frameless",
+      pillBarLayout: "manila-folders",
+      showCardContainers: false,
+      showNestedContainers: false,
+      showStatContainers: false,
+      showIconContainers: false,
+      showChipContainers: false,
+    },
+  },
   { name: "high contrast borders", config: { highContrastBorders: true } },
   { name: "OLED black", config: { oledBlack: true } },
   { name: "muted accents", config: { accentIntensity: "muted" } },
@@ -183,6 +195,8 @@ for (const preset of THEME_PRESETS) {
         ),
       ];
 
+      assertContrast(`${label} active Manila-folder label`, theme.textPrimary, theme.bgCard);
+      assertContrast(`${label} container-free active dropdown label`, theme.textPrimary, theme.bgPrimary);
       for (const token of ["textPrimary", "textSecondary", "textMuted"]) {
         for (const background of textSurfaces) {
           assertContrast(`${label} ${token} on ${background}`, theme[token], background);
@@ -228,6 +242,8 @@ for (const preset of THEME_PRESETS) {
         const correctedAccentCases = [
         ["gold label", theme.gold, theme.surfaceContainer, theme.bgPrimary, 4.5],
         ["gold selected label", theme.gold, theme.primaryContainer, theme.surfaceContainer, 4.5],
+          ["active Manila-folder label", theme.textPrimary, theme.bgCard, theme.bgPrimary, 4.5],
+          ["active dropdown label", theme.onPrimaryContainer, theme.primaryContainer, theme.surfaceContainer, 4.5],
         ["success label", theme.kenyaGreenLight, theme.surfaceContainerLow, theme.bgPrimary, 4.5],
         ["danger control", theme.kenyaRedLight, theme.surfaceContainerLow, theme.bgPrimary, 4.5],
         [

@@ -21,6 +21,8 @@ import {
   pressableStyle,
   parseSavedTools,
   getThemedCardStyle,
+  getThemedChipStyle,
+  getThemedActionCircleStyle,
   getThemedInputStyle,
 } from "../../src/theme";
 import type { ThemeConfig, ThemeMetrics } from "../../src/lib/theme-engine";
@@ -125,6 +127,8 @@ const ToolItem = React.memo(function ToolItem({
   const showCategoryBadges = themeConfig.showCategoryBadges !== false;
   const showCardDescriptions = themeConfig.showCardDescriptions !== false;
   const showTrailingArrows = themeConfig.showTrailingArrows !== false;
+  const pinnedTagStyle = getThemedChipStyle(theme, themeConfig, themeMetrics);
+  const pinnedTagInk = pinnedTagStyle.textColor;
   const { language, t } = useAppLanguage();
 
   return (
@@ -177,12 +181,12 @@ const ToolItem = React.memo(function ToolItem({
                   <View
                     style={[
                       styles.pinnedTag,
-                      { backgroundColor: `${theme.gold}20` },
+                      pinnedTagStyle.container,
                       !showCategoryBadges && { marginLeft: 0 },
                     ]}
                   >
-                    <ThemedIcon name="bookmark" size={10} color={theme.gold} />
-                    <Text style={[styles.pinnedTagText, { color: theme.gold }, { flexShrink: 1 }]}>
+                    <ThemedIcon name="bookmark" size={10} color={pinnedTagInk} />
+                    <Text style={[styles.pinnedTagText, { color: pinnedTagInk }, { flexShrink: 1 }]}>
                       {t("tools.pinnedBadge")}
                     </Text>
                   </View>
@@ -197,7 +201,7 @@ const ToolItem = React.memo(function ToolItem({
             <View
               style={[
                 styles.trailingCircle,
-                { backgroundColor: theme.surfaceContainerHigh },
+                getThemedActionCircleStyle(theme, themeConfig, themeMetrics, 28),
               ]}
             >
               <ThemedIcon

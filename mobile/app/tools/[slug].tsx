@@ -18,6 +18,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   useTheme,
+  getThemedCardStyle,
+  getThemedSubContainerStyle,
+  getThemedActionCircleStyle,
+  getThemedChipStyle,
   categoryColorMap,
   KenyaStripe,
   AndroidTopAppBar,
@@ -309,7 +313,14 @@ export default function ToolDetailScreen() {
     tab?: string;
   }>();
   const router = useRouter();
-  const { theme, isDark, themeConfig } = useTheme();
+  const { theme, isDark, themeConfig, themeMetrics } = useTheme();
+  const themedCardStyle = getThemedCardStyle(theme, themeConfig, themeMetrics);
+  const themedSubContainerStyle = getThemedSubContainerStyle(
+    theme,
+    themeConfig,
+    themeMetrics
+  );
+  const themedChipStyle = getThemedChipStyle(theme, themeConfig, themeMetrics);
   const { language } = useAppLanguage();
   const insets = useSafeAreaInsets();
   const safeTop = Math.max(insets.top, Platform.OS === "android" ? StatusBar.currentHeight ?? 24 : 0);
@@ -640,6 +651,7 @@ export default function ToolDetailScreen() {
                   : theme.surfaceContainerHigh,
                 borderColor: saved ? theme.gold : theme.outlineVariant,
               },
+              getThemedActionCircleStyle(theme, themeConfig, themeMetrics, 34),
             ])}
             hitSlop={8}
           >
@@ -683,6 +695,7 @@ export default function ToolDetailScreen() {
                 backgroundColor: theme.surfaceContainer,
                 borderColor: theme.outlineVariant,
               },
+              themedCardStyle,
             ]}
           >
             <View style={styles.heroRow}>
@@ -693,6 +706,7 @@ export default function ToolDetailScreen() {
                     backgroundColor: `${categoryColor}1A`,
                     borderColor: `${categoryColor}38`,
                   },
+                  getThemedActionCircleStyle(theme, themeConfig, themeMetrics, 38),
                 ]}
               >
                 <DynamicIcon
@@ -769,6 +783,7 @@ export default function ToolDetailScreen() {
                       backgroundColor: theme.surfaceContainerHigh,
                       borderColor: `${theme.kenyaGreenLight}55`,
                     },
+                    themedChipStyle.container,
                   ])}
                 >
                   <Ionicons
@@ -801,6 +816,7 @@ export default function ToolDetailScreen() {
                       backgroundColor: theme.surfaceContainerHigh,
                       borderColor: theme.outlineVariant,
                     },
+                    themedChipStyle.container,
                   ]}
                 >
                   <Ionicons
@@ -823,6 +839,7 @@ export default function ToolDetailScreen() {
                     backgroundColor: theme.surfaceContainerHigh,
                     borderColor: theme.outlineVariant,
                   },
+                  themedChipStyle.container,
                 ]}
               >
                 <Ionicons name="sync-outline" size={12} color={theme.gold} />
@@ -840,6 +857,7 @@ export default function ToolDetailScreen() {
                     backgroundColor: theme.surfaceContainerHigh,
                     borderColor: `${theme.gold}45`,
                   },
+                  themedSubContainerStyle,
                 ]}
               >
                 <Ionicons
@@ -918,6 +936,7 @@ export default function ToolDetailScreen() {
                   backgroundColor: theme.surfaceContainer,
                   borderColor: theme.outlineVariant,
                 },
+                themedCardStyle,
               ]}
             >
               <Pressable
@@ -931,6 +950,7 @@ export default function ToolDetailScreen() {
                   style={[
                     styles.notesIconBadge,
                     { backgroundColor: `${theme.gold}1A` },
+                    getThemedActionCircleStyle(theme, themeConfig, themeMetrics, 32),
                   ]}
                 >
                   <Ionicons
@@ -995,14 +1015,17 @@ export default function ToolDetailScreen() {
 
                   {workedExample && (
                     <View
-                      style={{
-                        padding: 12,
-                        borderRadius: 14,
-                        backgroundColor: theme.surfaceContainerHigh,
-                        borderWidth: 1,
-                        borderColor: `${theme.gold}40`,
-                        gap: 6,
-                      }}
+                      style={[
+                        {
+                          padding: 12,
+                          borderRadius: 14,
+                          backgroundColor: theme.surfaceContainerHigh,
+                          borderWidth: 1,
+                          borderColor: `${theme.gold}40`,
+                          gap: 6,
+                        },
+                        themedSubContainerStyle,
+                      ]}
                     >
                       <Text
                         style={{
@@ -1104,6 +1127,7 @@ export default function ToolDetailScreen() {
                 backgroundColor: theme.surfaceContainer,
                 borderColor: theme.outlineVariant,
               },
+              themedCardStyle,
             ]}
           >
             <View style={styles.notesHeaderRow}>
@@ -1111,6 +1135,7 @@ export default function ToolDetailScreen() {
                 style={[
                   styles.notesIconBadge,
                   { backgroundColor: `${theme.gold}1A` },
+                  getThemedActionCircleStyle(theme, themeConfig, themeMetrics, 32),
                 ]}
               >
                 <Ionicons
@@ -1148,6 +1173,7 @@ export default function ToolDetailScreen() {
                 style={[
                   styles.notesIconBadge,
                   { backgroundColor: `${theme.gold}1A` },
+                  getThemedActionCircleStyle(theme, themeConfig, themeMetrics, 32),
                 ]}
               >
                 <Ionicons
@@ -1175,6 +1201,7 @@ export default function ToolDetailScreen() {
                           ? `${theme.gold}50`
                           : theme.outlineVariant,
                       },
+                      themedCardStyle,
                     ]}
                   >
                     <Pressable
@@ -1232,13 +1259,13 @@ export default function ToolDetailScreen() {
             <View style={styles.relatedList}>
               {relatedBlogPosts.map((post) => (
                 <View
-                  key={post.slug}
                   style={[
                     styles.relatedCardWrap,
                     {
                       backgroundColor: theme.surfaceContainer,
                       borderColor: theme.outlineVariant,
                     },
+                    themedCardStyle,
                   ]}
                 >
                   <Pressable
@@ -1255,6 +1282,7 @@ export default function ToolDetailScreen() {
                       style={[
                         styles.relatedIconBox,
                         { backgroundColor: `${theme.gold}18` },
+                        getThemedActionCircleStyle(theme, themeConfig, themeMetrics, 40),
                       ]}
                     >
                       <Ionicons
@@ -1320,6 +1348,7 @@ export default function ToolDetailScreen() {
                       backgroundColor: theme.surfaceContainer,
                       borderColor: `${theme.gold}55`,
                     },
+                    themedCardStyle,
                   ]}
                 >
                   <Pressable
@@ -1331,6 +1360,7 @@ export default function ToolDetailScreen() {
                       style={[
                         styles.relatedIconBox,
                         { backgroundColor: "rgba(14, 165, 233, 0.16)" },
+                        getThemedActionCircleStyle(theme, themeConfig, themeMetrics, 40),
                       ]}
                     >
                       <Ionicons name="bus" size={20} color="#0EA5E9" />
@@ -1386,6 +1416,7 @@ export default function ToolDetailScreen() {
                         backgroundColor: theme.surfaceContainer,
                         borderColor: theme.outlineVariant,
                       },
+                      themedCardStyle,
                     ]}
                   >
                     <Pressable
@@ -1402,6 +1433,7 @@ export default function ToolDetailScreen() {
                         style={[
                           styles.relatedIconBox,
                           { backgroundColor: `${relColor}1A` },
+                          getThemedActionCircleStyle(theme, themeConfig, themeMetrics, 40),
                         ]}
                       >
                         <DynamicIcon
@@ -1551,6 +1583,7 @@ export default function ToolDetailScreen() {
                     borderColor: theme.outlineVariant,
                     marginBottom: 16,
                   },
+                  themedCardStyle,
                 ]}
               >
                 <Text
@@ -1582,6 +1615,7 @@ export default function ToolDetailScreen() {
                     backgroundColor: theme.surfaceContainer,
                     borderColor: theme.outlineVariant,
                   },
+                  themedCardStyle,
                 ]}
               >
                 <BlogMarkdownContent

@@ -3,6 +3,7 @@ import { StyleSheet, Text, View, TextInput, Pressable } from "react-native";
 import {
   useTheme,
   getThemedCardStyle,
+  getThemedStatBoxStyle,
   getThemedInputStyle,
   triggerHaptic,
   pressableStyle,
@@ -61,7 +62,10 @@ function useRuralToolTheme() {
     () => getThemedInputStyle(theme, themeConfig, themeMetrics),
     [theme, themeConfig, themeMetrics]
   );
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const styles = useMemo(
+    () => createStyles(theme, themeConfig, themeMetrics),
+    [theme, themeConfig, themeMetrics]
+  );
   const warnColor = isDark ? "#FBBF24" : "#92400E";
   const warnBorder = isDark ? "#F59E0B66" : "#92400E66";
   const warnBg = isDark ? "#F59E0B1A" : "#92400E14";
@@ -231,6 +235,7 @@ export function RainwaterTankSizerTool() {
             cardBase,
             styles.kpiCard,
             { borderColor: `${theme.kenyaGreenLight}66`, backgroundColor: `${theme.kenyaGreenLight}16` },
+            styles.statContainerOverride,
           ]}
         >
           <Text style={styles.kpiLabel}>ANNUAL HARVESTABLE YIELD</Text>
@@ -495,6 +500,7 @@ export function FertilizerSeedBreakevenTool() {
             cardBase,
             styles.kpiCard,
             { borderColor: `${theme.kenyaGreenLight}66`, backgroundColor: `${theme.kenyaGreenLight}16` },
+            styles.statContainerOverride,
           ]}
         >
           <Text style={styles.kpiLabel}>NFSP E-VOUCHER SAVING</Text>
@@ -746,6 +752,7 @@ export function DairyRationMarginTool() {
               backgroundColor:
                 calc.marginPerLitre >= 0 ? `${theme.kenyaGreenLight}16` : `${theme.kenyaRedLight}16`,
             },
+            styles.statContainerOverride,
           ]}
         >
           <Text style={styles.kpiLabel}>NET MARGIN PER LITRE</Text>
@@ -941,6 +948,7 @@ export function LandSubdivisionPlannerTool() {
               : isUrgent
               ? { borderColor: warnBorder, backgroundColor: warnBg }
               : { borderColor: `${theme.kenyaGreenLight}66`, backgroundColor: `${theme.kenyaGreenLight}16` },
+            styles.statContainerOverride,
           ]}
         >
           <Text style={styles.kpiLabel}>CAP 302 6-MONTH VOID CLIFF</Text>
@@ -1130,6 +1138,7 @@ export function BiogasDigesterSizerTool() {
             cardBase,
             styles.kpiCard,
             { borderColor: `${theme.kenyaGreenLight}66`, backgroundColor: `${theme.kenyaGreenLight}16` },
+            styles.statContainerOverride,
           ]}
         >
           <Text style={styles.kpiLabel}>DAILY BIOGAS OUTPUT</Text>
@@ -1410,6 +1419,7 @@ export function LivestockVaccineCalendarTool() {
                 cardBase,
                 styles.kpiCard,
                 { borderColor: `${theme.kenyaGreenLight}66`, backgroundColor: `${theme.kenyaGreenLight}16` },
+                styles.statContainerOverride,
               ]}
             >
               <Text style={styles.kpiLabel}>EXPECTED BIRTH DATE</Text>
@@ -1478,7 +1488,15 @@ export function LivestockVaccineCalendarTool() {
   );
 }
 
-function createStyles(theme: ThemeColors) {
+function createStyles(
+  theme: ThemeColors,
+  themeConfig?: ReturnType<typeof useTheme>["themeConfig"],
+  themeMetrics?: ReturnType<typeof useTheme>["themeMetrics"]
+) {
+  const statContainerOverride =
+    themeConfig?.showStatContainers === false && themeMetrics
+      ? getThemedStatBoxStyle(theme, themeConfig, themeMetrics)
+      : null;
   return StyleSheet.create({
     wrap: { gap: 12 },
     sectionLabel: {
@@ -1516,7 +1534,14 @@ function createStyles(theme: ThemeColors) {
       fontWeight: "600",
     },
     kpiRow: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-    kpiCard: { flexGrow: 1, flexBasis: "45%", minWidth: 140, padding: 12 },
+    kpiCard: {
+      flexGrow: 1,
+      flexBasis: "45%",
+      minWidth: 140,
+      padding: 12,
+      ...(statContainerOverride ?? {}),
+    },
+    statContainerOverride: statContainerOverride ?? {},
     kpiLabel: { fontSize: 10, fontWeight: "800", color: theme.textMuted, letterSpacing: 0.4 },
     kpiValue: { fontSize: 16, fontWeight: "900", color: theme.text, marginTop: 4 },
     kpiSub: { fontSize: 11, color: theme.textSecondary, marginTop: 2 },

@@ -16,6 +16,8 @@ import {
   triggerHaptic,
   getContrastInk,
   getThemedCardStyle,
+  getThemedSubContainerStyle,
+  getThemedStatBoxStyle,
   getThemedInputStyle,
   getThemedNumericStyle,
   type ThemeColors,
@@ -447,6 +449,8 @@ export const createStyles = (
   const bf = (fallback: string) => resolvedFonts?.body || fallback;
   const bdf = (fallback: string) => resolvedFonts?.bold || fallback;
   const cardTheme = themeConfig && metrics ? getThemedCardStyle(theme, themeConfig, metrics) : null;
+  const subContainerTheme = themeConfig && metrics ? getThemedSubContainerStyle(theme, themeConfig, metrics) : null;
+  const statBoxTheme = themeConfig && metrics ? getThemedStatBoxStyle(theme, themeConfig, metrics) : null;
   const inputTheme = themeConfig && metrics ? getThemedInputStyle(theme, themeConfig, metrics) : null;
   const numStyle = themeConfig
     ? getThemedNumericStyle(
@@ -549,10 +553,15 @@ export const createStyles = (
       borderColor: theme.border,
       padding: 16,
       alignItems: "center",
+      ...(statBoxTheme ?? {}),
     },
     statCardHighlight: {
-      backgroundColor: `${theme.gold}12`,
-      borderColor: `${theme.gold}40`,
+      ...(themeConfig?.showStatContainers === false
+        ? {}
+        : {
+            backgroundColor: `${theme.gold}12`,
+            borderColor: `${theme.gold}40`,
+          }),
     },
     statLabel: {
       fontSize: 11,
@@ -580,6 +589,7 @@ export const createStyles = (
       borderWidth: 1,
       borderColor: theme.border,
       padding: 14,
+      ...(cardTheme ?? {}),
     },
     tableRow: {
       flexDirection: "row",
@@ -648,6 +658,7 @@ export const createStyles = (
       borderColor: `${theme.gold}35`,
       borderRadius: 12,
       padding: 12,
+      ...(subContainerTheme ?? {}),
     },
     tipText: {
       flex: 1,
@@ -663,6 +674,7 @@ export const createStyles = (
       borderColor: theme.border,
       padding: 12,
       gap: 8,
+      ...(subContainerTheme ?? {}),
     },
     breakdownTitle: {
       fontSize: 11,

@@ -24,6 +24,10 @@ import {
   triggerHaptic,
   getThemedCardStyle,
   getThemedInputStyle,
+  getThemedStatBoxStyle,
+  getThemedSubContainerStyle,
+  getThemedActionCircleStyle,
+  getThemedChipStyle,
 } from "../../src/theme";
 import { getContrastInk, type ThemeConfig, type ThemeMetrics } from "../../src/lib/theme-engine";
 import { ThemedIcon, ThemedIconBadge } from "../../src/components/ThemedIcon";
@@ -334,6 +338,7 @@ const DirectoryCardItem = React.memo(function DirectoryCardItem({
                   backgroundColor: theme.surfaceContainerHigh,
                   borderColor: theme.outlineVariant,
                 },
+                getThemedActionCircleStyle(theme, themeConfig, themeMetrics, 28),
               ]}
             >
               <ThemedIcon
@@ -365,16 +370,7 @@ const DirectoryCardItem = React.memo(function DirectoryCardItem({
         <View
           style={[
             styles.countyMetricsStrip,
-            {
-              backgroundColor:
-                themeConfig.surfaceStyle === "flat" || themeConfig.surfaceStyle === "frameless"
-                  ? theme.surfaceContainerLow
-                  : theme.surfaceContainerHigh,
-              borderColor: theme.outlineVariant,
-              borderWidth:
-                themeConfig.surfaceStyle === "frameless" ? 0 : themeMetrics.borderWidthPx,
-              borderRadius: Math.max(4, Math.round(themeMetrics.cardRadiusPx * 0.72)),
-            },
+            getThemedSubContainerStyle(theme, themeConfig, themeMetrics),
           ]}
         >
           <View style={styles.countyMetricCell}>
@@ -534,6 +530,8 @@ const ConstituencyCardItem = React.memo(function ConstituencyCardItem({
   item,
   router,
   theme,
+  themeConfig,
+  themeMetrics,
   resolvedFonts,
   themedCardStyle,
   styles,
@@ -541,6 +539,8 @@ const ConstituencyCardItem = React.memo(function ConstituencyCardItem({
   item: any;
   router: any;
   theme: any;
+  themeConfig: ThemeConfig;
+  themeMetrics: ThemeMetrics;
   resolvedFonts: { heading: string; body: string; bold: string };
   themedCardStyle: ReturnType<typeof getThemedCardStyle>;
   styles: ReturnType<typeof createCountyStyles>;
@@ -633,19 +633,22 @@ const ConstituencyCardItem = React.memo(function ConstituencyCardItem({
         {item.constituencies.map((con: string) => (
           <View
             key={con}
-            style={{
-              paddingHorizontal: 8,
-              paddingVertical: 3,
-              borderRadius: 6,
-              backgroundColor: theme.surfaceContainerHigh,
-              borderWidth: 1,
-              borderColor: theme.outlineVariant,
-            }}
+            style={[
+              {
+                paddingHorizontal: 8,
+                paddingVertical: 3,
+                borderRadius: 6,
+                backgroundColor: theme.surfaceContainerHigh,
+                borderWidth: 1,
+                borderColor: theme.outlineVariant,
+              },
+              getThemedChipStyle(theme, themeConfig, themeMetrics).container,
+            ]}
           >
             <Text
               style={{
                 fontSize: 10,
-                color: theme.textSecondary,
+                color: getThemedChipStyle(theme, themeConfig, themeMetrics).textColor,
                 fontFamily: resolvedFonts.bold,
               }}
             >
@@ -834,6 +837,10 @@ export default function CountyScreen() {
     () => getThemedCardStyle(theme, themeConfig, themeMetrics),
     [theme, themeConfig, themeMetrics]
   );
+  const themedStatBoxStyle = useMemo(
+    () => getThemedStatBoxStyle(theme, themeConfig, themeMetrics),
+    [theme, themeConfig, themeMetrics]
+  );
   const themedInputStyle = useMemo(
     () => getThemedInputStyle(theme, themeConfig, themeMetrics),
     [theme, themeConfig, themeMetrics]
@@ -906,7 +913,7 @@ export default function CountyScreen() {
       if (activeTab === "budgets")
         return <BudgetCardItem item={item} router={router} theme={theme} resolvedFonts={resolvedFonts} themedCardStyle={themedCardStyle} styles={styles} />;
       if (activeTab === "constituencies")
-        return <ConstituencyCardItem item={item} router={router} theme={theme} resolvedFonts={resolvedFonts} themedCardStyle={themedCardStyle} styles={styles} />;
+        return <ConstituencyCardItem item={item} router={router} theme={theme} themeConfig={themeConfig} themeMetrics={themeMetrics} resolvedFonts={resolvedFonts} themedCardStyle={themedCardStyle} styles={styles} />;
       if (activeTab === "climate")
         return <ClimateCardItem item={item} router={router} theme={theme} resolvedFonts={resolvedFonts} themedCardStyle={themedCardStyle} styles={styles} />;
       return <DirectoryCardItem item={item} router={router} theme={theme} themeConfig={themeConfig} themeMetrics={themeMetrics} resolvedFonts={resolvedFonts} themedCardStyle={themedCardStyle} styles={styles} t={t} />;
@@ -979,7 +986,7 @@ export default function CountyScreen() {
                 <View
                   style={[
                     styles.miniStat,
-                    themedCardStyle,
+                    themedStatBoxStyle,
                     {
                       borderRadius: Math.max(4, Math.round(themeMetrics.cardRadiusPx * 0.85)),
                     },
@@ -1015,7 +1022,7 @@ export default function CountyScreen() {
                 <View
                   style={[
                     styles.miniStat,
-                    themedCardStyle,
+                    themedStatBoxStyle,
                     {
                       borderRadius: Math.max(4, Math.round(themeMetrics.cardRadiusPx * 0.85)),
                     },
@@ -1051,7 +1058,7 @@ export default function CountyScreen() {
                 <View
                   style={[
                     styles.miniStat,
-                    themedCardStyle,
+                    themedStatBoxStyle,
                     {
                       borderRadius: Math.max(4, Math.round(themeMetrics.cardRadiusPx * 0.85)),
                     },
@@ -1096,8 +1103,8 @@ export default function CountyScreen() {
     [
       styles.miniStat,
       styles.countText,
-      theme.surfaceContainer,
-      theme.outlineVariant,
+      themedStatBoxStyle,
+      themeMetrics.cardRadiusPx,
       theme.textMuted,
       theme.gold,
       theme.sky,

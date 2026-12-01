@@ -14,6 +14,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   useTheme,
+  getThemedCardStyle,
+  getThemedInputStyle,
+  getThemedChipStyle,
+  getThemedActionCircleStyle,
   KenyaStripe,
   AndroidTopAppBar,
   androidRipple,
@@ -45,7 +49,10 @@ const RouteCard = React.memo(function RouteCard({
   route: RouteItem & { townId?: string; townName?: string };
 }) {
   const router = useRouter();
-  const { theme, isDark, themeConfig } = useTheme();
+  const { theme, isDark, themeConfig, themeMetrics } = useTheme();
+  const themedCardStyle = getThemedCardStyle(theme, themeConfig, themeMetrics);
+  const themedChipStyle = getThemedChipStyle(theme, themeConfig, themeMetrics);
+  const activeChipStyle = getThemedChipStyle(theme, themeConfig, themeMetrics, true);
   const rNum = route.routeNumber || route.number || "—";
 
   return (
@@ -56,6 +63,7 @@ const RouteCard = React.memo(function RouteCard({
           backgroundColor: theme.surfaceContainer,
           borderColor: theme.outlineVariant,
         },
+        themedCardStyle,
       ]}
     >
       <Pressable
@@ -79,9 +87,10 @@ const RouteCard = React.memo(function RouteCard({
                 backgroundColor: theme.primaryContainer,
                 borderColor: `${theme.gold}40`,
               },
+              themedChipStyle.container,
             ]}
           >
-            <Text style={[styles.routeNumText, { color: theme.gold }]}>
+            <Text style={[styles.routeNumText, { color: themedChipStyle.textColor }]}>
               {rNum}
             </Text>
           </View>
@@ -96,20 +105,23 @@ const RouteCard = React.memo(function RouteCard({
               </Text>
               {route.townName && (
                 <View
-                  style={{
-                    backgroundColor: theme.surfaceContainerHigh,
-                    paddingHorizontal: 7,
-                    paddingVertical: 2,
-                    borderRadius: 999,
-                    alignSelf: "flex-start",
-                    flexShrink: 1,
-                  }}
+                  style={[
+                    {
+                      backgroundColor: theme.surfaceContainerHigh,
+                      paddingHorizontal: 7,
+                      paddingVertical: 2,
+                      borderRadius: 999,
+                      alignSelf: "flex-start",
+                      flexShrink: 1,
+                    },
+                    themedChipStyle.container,
+                  ]}
                 >
                   <Text
                     style={{
                       fontSize: 9.5,
                       fontFamily: "Outfit_700Bold",
-                      color: theme.textSecondary,
+                      color: themedChipStyle.textColor,
                     }}
                   >
                     {route.townName}
@@ -125,10 +137,11 @@ const RouteCard = React.memo(function RouteCard({
                     backgroundColor: theme.secondaryContainer,
                     borderColor: `${theme.kenyaGreenLight}55`,
                   },
+                  themedChipStyle.container,
                 ]}
               >
                 <Text
-                  style={[styles.fareText, { color: theme.onSecondaryContainer }]}
+                  style={[styles.fareText, { color: themedChipStyle.textColor }]}
                 >
                   Off-Peak KES {route.fareMin}
                 </Text>
@@ -140,10 +153,11 @@ const RouteCard = React.memo(function RouteCard({
                     backgroundColor: theme.primaryContainer,
                     borderColor: `${theme.gold}55`,
                   },
+                  activeChipStyle.container,
                 ]}
               >
                 <Text
-                  style={[styles.fareText, { color: theme.onPrimaryContainer }]}
+                  style={[styles.fareText, { color: activeChipStyle.textColor }]}
                 >
                   Peak/Rain KES {route.fareMax}
                 </Text>
@@ -175,6 +189,7 @@ const RouteCard = React.memo(function RouteCard({
             style={[
               styles.trailingCircle,
               { backgroundColor: theme.surfaceContainerHigh },
+              getThemedActionCircleStyle(theme, themeConfig, themeMetrics, 28),
             ]}
           >
             <Ionicons
@@ -191,7 +206,15 @@ const RouteCard = React.memo(function RouteCard({
 
 export default function MatatuScreen() {
   const router = useRouter();
-  const { theme, isDark, themeConfig } = useTheme();
+  const { theme, isDark, themeConfig, themeMetrics } = useTheme();
+  const themedCardStyle = useMemo(
+    () => getThemedCardStyle(theme, themeConfig, themeMetrics),
+    [theme, themeConfig, themeMetrics]
+  );
+  const themedInputStyle = useMemo(
+    () => getThemedInputStyle(theme, themeConfig, themeMetrics),
+    [theme, themeConfig, themeMetrics]
+  );
   const params = useLocalSearchParams<{ town?: string; q?: string }>();
   const [search, setSearch] = useState(params.q ?? "");
   const deferredSearch = useDeferredValue(search);
@@ -319,15 +342,18 @@ export default function MatatuScreen() {
       <>
         {/* Interactive Journey Planner with Explicit Find Route Button (F-039) */}
         <View
-          style={{
-            backgroundColor: theme.surfaceContainer,
-            borderColor: theme.outlineVariant,
-            borderWidth: 1,
-            borderRadius: 14,
-            padding: 10,
-            marginBottom: 8,
-            gap: 6,
-          }}
+          style={[
+            {
+              backgroundColor: theme.surfaceContainer,
+              borderColor: theme.outlineVariant,
+              borderWidth: 1,
+              borderRadius: 14,
+              padding: 10,
+              marginBottom: 8,
+              gap: 6,
+            },
+            themedCardStyle,
+          ]}
         >
           <Text style={{ fontSize: 11.5, fontFamily: "Outfit_800ExtraBold", color: theme.gold, letterSpacing: 0.5 }}>
             JOURNEY PLANNER
@@ -338,34 +364,40 @@ export default function MatatuScreen() {
               onChangeText={setFromStage}
               placeholder="From stage (e.g. CBD)"
               placeholderTextColor={theme.textMuted}
-              style={{
-                flex: 1,
-                backgroundColor: theme.surfaceContainerHigh,
-                borderWidth: 1,
-                borderColor: theme.outlineVariant,
-                borderRadius: 10,
-                paddingHorizontal: 10,
-                height: 36,
-                fontSize: 12.5,
-                color: theme.textPrimary,
-              }}
+              style={[
+                {
+                  flex: 1,
+                  backgroundColor: theme.surfaceContainerHigh,
+                  borderWidth: 1,
+                  borderColor: theme.outlineVariant,
+                  borderRadius: 10,
+                  paddingHorizontal: 10,
+                  height: 36,
+                  fontSize: 12.5,
+                  color: theme.textPrimary,
+                },
+                themedInputStyle,
+              ]}
             />
             <TextInput
               value={toStage}
               onChangeText={setToStage}
               placeholder="To stage (e.g. Westlands)"
               placeholderTextColor={theme.textMuted}
-              style={{
-                flex: 1,
-                backgroundColor: theme.surfaceContainerHigh,
-                borderWidth: 1,
-                borderColor: theme.outlineVariant,
-                borderRadius: 10,
-                paddingHorizontal: 10,
-                height: 36,
-                fontSize: 12.5,
-                color: theme.textPrimary,
-              }}
+              style={[
+                {
+                  flex: 1,
+                  backgroundColor: theme.surfaceContainerHigh,
+                  borderWidth: 1,
+                  borderColor: theme.outlineVariant,
+                  borderRadius: 10,
+                  paddingHorizontal: 10,
+                  height: 36,
+                  fontSize: 12.5,
+                  color: theme.textPrimary,
+                },
+                themedInputStyle,
+              ]}
             />
           </View>
           <View style={{ flexDirection: "row", gap: 8 }}>
@@ -399,15 +431,18 @@ export default function MatatuScreen() {
                   setToStage("");
                   setJourneyQuery(null);
                 }}
-                style={pressableStyle({
-                  paddingHorizontal: 12,
-                  paddingVertical: 9,
-                  borderRadius: 10,
-                  borderWidth: 1,
-                  borderColor: theme.outlineVariant,
-                  backgroundColor: theme.surfaceContainerHigh,
-                  justifyContent: "center",
-                })}
+                style={pressableStyle([
+                  {
+                    paddingHorizontal: 12,
+                    paddingVertical: 9,
+                    borderRadius: 10,
+                    borderWidth: 1,
+                    borderColor: theme.outlineVariant,
+                    backgroundColor: theme.surfaceContainerHigh,
+                    justifyContent: "center",
+                  },
+                  getThemedChipStyle(theme, themeConfig, themeMetrics).container,
+                ])}
               >
                 <Text style={{ fontSize: 12, fontFamily: "Outfit_700Bold", color: theme.textSecondary }}>
                   Clear
@@ -429,6 +464,12 @@ export default function MatatuScreen() {
           >
             {["all", ...availableSaccos].map((sacco) => {
               const active = saccoFilter === sacco;
+              const saccoChipStyle = getThemedChipStyle(
+                theme,
+                themeConfig,
+                themeMetrics,
+                active
+              );
               return (
                 <Pressable
                   key={sacco}
@@ -436,24 +477,25 @@ export default function MatatuScreen() {
                     triggerHaptic(8);
                     setSaccoFilter(sacco);
                   }}
-                  style={pressableStyle({
-                    paddingHorizontal: 12,
-                    paddingVertical: 6,
-                    borderRadius: 999,
-                    borderWidth: 1,
-                    backgroundColor: active
-                      ? theme.primaryContainer
-                      : theme.surfaceContainer,
-                    borderColor: active ? theme.gold : theme.outlineVariant,
-                  })}
+                  style={pressableStyle([
+                    {
+                      paddingHorizontal: 12,
+                      paddingVertical: 6,
+                      borderRadius: 999,
+                      borderWidth: 1,
+                      backgroundColor: active
+                        ? theme.primaryContainer
+                        : theme.surfaceContainer,
+                      borderColor: active ? theme.gold : theme.outlineVariant,
+                    },
+                    saccoChipStyle.container,
+                  ])}
                 >
                   <Text
                     style={{
                       fontSize: 11,
                       fontFamily: "Inter_600SemiBold",
-                      color: active
-                        ? theme.onPrimaryContainer
-                        : theme.textSecondary,
+                      color: saccoChipStyle.textColor,
                     }}
                   >
                     {sacco === "all"
@@ -478,6 +520,10 @@ export default function MatatuScreen() {
     ),
     [
       theme,
+      themeConfig,
+      themeMetrics,
+      themedCardStyle,
+      themedInputStyle,
       fromStage,
       toStage,
       journeyQuery,
@@ -534,7 +580,7 @@ export default function MatatuScreen() {
             value={search}
             onChangeText={setSearch}
             numberOfLines={1}
-            style={[styles.searchInput, { color: theme.textPrimary }]}
+            style={[styles.searchInput, { color: theme.textPrimary }, themedInputStyle]}
           />
           {search.length > 0 && (
             <Pressable
@@ -565,6 +611,12 @@ export default function MatatuScreen() {
                 })),
             ].map((t: any) => {
               const active = selectedTown === t.slug;
+              const townChipStyle = getThemedChipStyle(
+                theme,
+                themeConfig,
+                themeMetrics,
+                active
+              );
               return (
                 <Pressable
                   key={t.slug}
@@ -585,22 +637,21 @@ export default function MatatuScreen() {
                           backgroundColor: theme.surfaceContainer,
                           borderColor: theme.outlineVariant,
                         },
-                  ])}
+                  townChipStyle.container,
+                ])}
                 >
                   {active && (
                     <Ionicons
                       name="checkmark"
                       size={13}
-                      color={theme.onPrimaryContainer}
+                      color={townChipStyle.textColor}
                     />
                   )}
                   <Text
                     style={[
                       styles.townChipText,
                       {
-                        color: active
-                          ? theme.onPrimaryContainer
-                          : theme.textSecondary,
+                        color: townChipStyle.textColor,
                       },
                     ]}
                   >
@@ -639,6 +690,12 @@ export default function MatatuScreen() {
               ] as const
             ).map((opt) => {
               const active = sortBy === opt.id;
+              const sortChipStyle = getThemedChipStyle(
+                theme,
+                themeConfig,
+                themeMetrics,
+                active
+              );
               return (
                 <Pressable
                   key={opt.id}
@@ -646,24 +703,25 @@ export default function MatatuScreen() {
                     triggerHaptic(8);
                     setSortBy(opt.id);
                   }}
-                  style={pressableStyle({
-                    paddingHorizontal: 13,
-                    paddingVertical: 5,
-                    borderRadius: 999,
-                    borderWidth: 1,
-                    backgroundColor: active
-                      ? theme.primaryContainer
-                      : theme.surfaceContainer,
-                    borderColor: active ? theme.gold : theme.outlineVariant,
-                  })}
+                  style={pressableStyle([
+                    {
+                      paddingHorizontal: 13,
+                      paddingVertical: 5,
+                      borderRadius: 999,
+                      borderWidth: 1,
+                      backgroundColor: active
+                        ? theme.primaryContainer
+                        : theme.surfaceContainer,
+                      borderColor: active ? theme.gold : theme.outlineVariant,
+                    },
+                    sortChipStyle.container,
+                  ])}
                 >
                   <Text
                     style={{
                       fontSize: 11,
                       fontFamily: "Outfit_700Bold",
-                      color: active
-                        ? theme.onPrimaryContainer
-                        : theme.textSecondary,
+                      color: sortChipStyle.textColor,
                     }}
                   >
                     {opt.label}
@@ -710,6 +768,7 @@ export default function MatatuScreen() {
                 borderColor: theme.outlineVariant,
                 marginTop: 16,
               },
+              themedCardStyle,
             ]}
           >
             <Text style={[styles.aboutHeading, { color: theme.gold }]}>

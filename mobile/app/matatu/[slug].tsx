@@ -13,6 +13,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   useTheme,
+  getThemedCardStyle,
+  getThemedSubContainerStyle,
+  getThemedActionCircleStyle,
+  getThemedChipStyle,
   KenyaStripe,
   AndroidTopAppBar,
   androidRipple,
@@ -26,7 +30,14 @@ import { MatatuMap } from "../../src/components/MatatuMap";
 export default function MatatuRouteScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const router = useRouter();
-  const { theme, themeConfig } = useTheme();
+  const { theme, themeConfig, themeMetrics } = useTheme();
+  const themedCardStyle = getThemedCardStyle(theme, themeConfig, themeMetrics);
+  const themedSubContainerStyle = getThemedSubContainerStyle(
+    theme,
+    themeConfig,
+    themeMetrics
+  );
+  const themedChipStyle = getThemedChipStyle(theme, themeConfig, themeMetrics);
   const [reported, setReported] = useState(false);
   useEffect(() => {
     setReported(false);
@@ -119,6 +130,7 @@ export default function MatatuRouteScreen() {
               borderWidth: 1,
               borderColor: theme.outlineVariant,
               backgroundColor: theme.surfaceContainerHigh,
+              ...getThemedActionCircleStyle(theme, themeConfig, themeMetrics, 34),
               alignItems: "center",
               justifyContent: "center",
             })}
@@ -142,6 +154,7 @@ export default function MatatuRouteScreen() {
           style={[
             styles.heroCard,
             { backgroundColor: theme.bgCard, borderColor: theme.border },
+            themedCardStyle,
           ]}
         >
           <View style={styles.heroInner}>
@@ -176,12 +189,15 @@ export default function MatatuRouteScreen() {
                 >
                   {route.gtfsVerified === true && (
                     <View
-                      style={{
-                        backgroundColor: `${theme.kenyaGreen}25`,
-                        paddingHorizontal: 8,
-                        paddingVertical: 2,
-                        borderRadius: 999,
-                      }}
+                      style={[
+                        {
+                          backgroundColor: `${theme.kenyaGreen}25`,
+                          paddingHorizontal: 8,
+                          paddingVertical: 2,
+                          borderRadius: 999,
+                        },
+                        themedChipStyle.container,
+                      ]}
                     >
                       <Text
                         style={{
@@ -276,6 +292,7 @@ export default function MatatuRouteScreen() {
           style={[
             styles.terminusCard,
             { backgroundColor: theme.bgCard, borderColor: theme.border },
+            themedCardStyle,
           ]}
         >
           <View style={styles.terminusRow}>
@@ -332,6 +349,7 @@ export default function MatatuRouteScreen() {
               style={[
                 styles.timelineCard,
                 { backgroundColor: theme.bgCard, borderColor: theme.border },
+                themedCardStyle,
               ]}
             >
               {route.stages.map((stage: any, idx: number) => {
@@ -451,6 +469,7 @@ export default function MatatuRouteScreen() {
             style={[
               styles.hoursCard,
               { backgroundColor: theme.bgCard, borderColor: theme.border },
+              themedCardStyle,
             ]}
           >
             <Ionicons name="time-outline" size={18} color={theme.gold} />
@@ -468,6 +487,7 @@ export default function MatatuRouteScreen() {
           style={[
             styles.reportCard,
             { backgroundColor: theme.bgCard, borderColor: theme.border },
+            themedCardStyle,
           ]}
         >
           <Text
@@ -555,21 +575,25 @@ export default function MatatuRouteScreen() {
                       backgroundColor: theme.bgCard,
                       borderColor: theme.border,
                     },
+                    themedCardStyle,
                   ])}
                 >
                   <View
-                    style={{
-                      backgroundColor: `${theme.gold}20`,
-                      paddingHorizontal: 8,
-                      paddingVertical: 4,
-                      borderRadius: 8,
-                    }}
+                    style={[
+                      {
+                        backgroundColor: `${theme.gold}20`,
+                        paddingHorizontal: 8,
+                        paddingVertical: 4,
+                        borderRadius: 8,
+                      },
+                      themedChipStyle.container,
+                    ]}
                   >
                     <Text
                       style={{
                         fontSize: 12,
                         fontFamily: "Outfit_800ExtraBold",
-                        color: theme.gold,
+                        color: themedChipStyle.textColor,
                       }}
                     >
                       R{r.routeNumber}
@@ -608,6 +632,7 @@ export default function MatatuRouteScreen() {
               backgroundColor: `${theme.gold}15`,
               borderColor: `${theme.gold}30`,
             },
+            themedSubContainerStyle,
           ]}
         >
           <Ionicons

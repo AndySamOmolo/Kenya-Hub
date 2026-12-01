@@ -483,7 +483,7 @@ export const ExpandablePillRow = React.memo(function ExpandablePillRow({
         const childForcedInk = isActive
           ? isUnderlineTabs || isMinimalText
             ? theme.gold
-            : isSidebarChips
+            : isSidebarChips || isManilaFolders
             ? theme.textPrimary
             : isSwissIndex
             ? theme.bgPrimary
@@ -1050,10 +1050,19 @@ export const ExpandablePillRow = React.memo(function ExpandablePillRow({
                         style={[
                           rowStyles.modalOption,
                           {
-                            backgroundColor: opt.active
+                            backgroundColor: hideChipContainers
+                              ? "transparent"
+                              : opt.active
                               ? theme.primaryContainer
                               : theme.surfaceContainerLow,
-                            borderColor: opt.active ? theme.gold : theme.outlineVariant,
+                            borderColor: hideChipContainers
+                              ? "transparent"
+                              : opt.active
+                              ? theme.gold
+                              : theme.outlineVariant,
+                            borderWidth: hideChipContainers ? 0 : StyleSheet.hairlineWidth,
+                            borderBottomWidth: hideChipContainers && opt.active ? 2 : undefined,
+                            borderBottomColor: hideChipContainers && opt.active ? theme.gold : undefined,
                             opacity: opt.disabled ? 0.45 : 1,
                             minHeight: isCustomPillSize ? Math.max(36, pmMinH + 8) : undefined,
                             paddingVertical: isCustomPillSize ? Math.max(6, pmPV + 4) : 11,
@@ -1071,14 +1080,25 @@ export const ExpandablePillRow = React.memo(function ExpandablePillRow({
                             fontSize: Math.round(13 * pillFontMult * (themeConfig?.fontScale || 1) * 10) / 10,
                             lineHeight: Math.round(18 * pillFontMult * (themeConfig?.fontScale || 1) * lineHeightScale),
                             ...(letterSpacingOffset !== 0 ? { letterSpacing: letterSpacingOffset } : {}),
-                            color: opt.active ? theme.gold : theme.textPrimary,
+                            color:
+                              opt.active && !hideChipContainers
+                                ? theme.onPrimaryContainer
+                                : theme.textPrimary,
                           }}
                           numberOfLines={2}
                         >
                           {opt.label}
                         </Text>
                         {opt.active && (
-                          <Ionicons name="checkmark-circle" size={Math.round(18 * iconScale)} color={theme.gold} />
+                          <Ionicons
+                            name="checkmark-circle"
+                            size={Math.round(18 * iconScale)}
+                            color={
+                              hideChipContainers
+                                ? theme.textPrimary
+                                : theme.onPrimaryContainer
+                            }
+                          />
                         )}
                       </View>
                     </Pressable>
@@ -1355,11 +1375,15 @@ export const ExpandablePillRow = React.memo(function ExpandablePillRow({
             style,
             {
               maxHeight: Math.min(260, Math.round(Math.max(168, (pmMinH + 10) * 4))),
-              borderRadius: hasCustomPillShape && customPillRadius !== undefined ? customPillRadius : 12,
-              borderWidth: StyleSheet.hairlineWidth,
-              borderColor: theme.outlineVariant,
-              backgroundColor: theme.surfaceContainerLow,
-              padding: 6,
+              borderRadius: hideChipContainers
+                ? 0
+                : hasCustomPillShape && customPillRadius !== undefined
+                ? customPillRadius
+                : 12,
+              borderWidth: hideChipContainers ? 0 : StyleSheet.hairlineWidth,
+              borderColor: hideChipContainers ? "transparent" : theme.outlineVariant,
+              backgroundColor: hideChipContainers ? "transparent" : theme.surfaceContainerLow,
+              padding: hideChipContainers ? 0 : 6,
             },
           ]}
         >
@@ -1378,11 +1402,15 @@ export const ExpandablePillRow = React.memo(function ExpandablePillRow({
             style,
             {
               maxHeight: Math.min(260, Math.round(Math.max(148, (pmMinH + 10) * 3.5))),
-              borderRadius: hasCustomPillShape && customPillRadius !== undefined ? customPillRadius : 12,
-              borderWidth: StyleSheet.hairlineWidth,
-              borderColor: theme.outlineVariant,
-              backgroundColor: theme.surfaceContainerLow,
-              padding: 6,
+              borderRadius: hideChipContainers
+                ? 0
+                : hasCustomPillShape && customPillRadius !== undefined
+                ? customPillRadius
+                : 12,
+              borderWidth: hideChipContainers ? 0 : StyleSheet.hairlineWidth,
+              borderColor: hideChipContainers ? "transparent" : theme.outlineVariant,
+              backgroundColor: hideChipContainers ? "transparent" : theme.surfaceContainerLow,
+              padding: hideChipContainers ? 0 : 6,
             },
           ]}
         >

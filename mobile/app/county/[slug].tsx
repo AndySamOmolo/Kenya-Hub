@@ -12,6 +12,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   useTheme,
+  getThemedCardStyle,
+  getThemedStatBoxStyle,
+  getThemedActionCircleStyle,
+  getThemedChipStyle,
+  getThemedSubContainerStyle,
   KenyaStripe,
   AndroidTopAppBar,
   androidRipple,
@@ -124,7 +129,23 @@ interface County {
 
 export default function CountyDetailScreen() {
   const router = useRouter();
-  const { theme, themeConfig } = useTheme();
+  const { theme, themeConfig, themeMetrics } = useTheme();
+  const themedCardStyle = useMemo(
+    () => getThemedCardStyle(theme, themeConfig, themeMetrics),
+    [theme, themeConfig, themeMetrics]
+  );
+  const themedStatBoxStyle = useMemo(
+    () => getThemedStatBoxStyle(theme, themeConfig, themeMetrics),
+    [theme, themeConfig, themeMetrics]
+  );
+  const themedChipStyle = useMemo(
+    () => getThemedChipStyle(theme, themeConfig, themeMetrics),
+    [theme, themeConfig, themeMetrics]
+  );
+  const themedSubContainerStyle = useMemo(
+    () => getThemedSubContainerStyle(theme, themeConfig, themeMetrics),
+    [theme, themeConfig, themeMetrics]
+  );
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const scrollRef = useRef<ScrollView>(null);
   const sectionOffsetsRef = useRef<Record<string, number>>({});
@@ -306,6 +327,7 @@ export default function CountyDetailScreen() {
             style={[
               styles.backButton,
               { backgroundColor: theme.bgCard, borderColor: theme.border },
+              getThemedActionCircleStyle(theme, themeConfig, themeMetrics, 36),
             ]}
           >
             <Ionicons name="arrow-back" size={22} color={theme.textPrimary} />
@@ -437,24 +459,31 @@ export default function CountyDetailScreen() {
                 key={sec.id}
                 onPress={() => handleJumpToSection(sec.id)}
                 android_ripple={androidRipple(theme.rippleColor)}
-                style={pressableStyle({
-                  paddingHorizontal: 12,
-                  paddingVertical: 5,
-                  borderRadius: 999,
-                  borderWidth: 1,
-                  backgroundColor: active
-                    ? theme.primaryContainer
-                    : theme.surfaceContainer,
-                  borderColor: active ? theme.gold : theme.outlineVariant,
-                })}
+                style={pressableStyle([
+                  {
+                    paddingHorizontal: 12,
+                    paddingVertical: 5,
+                    borderRadius: 999,
+                    borderWidth: 1,
+                    backgroundColor: active
+                      ? theme.primaryContainer
+                      : theme.surfaceContainer,
+                    borderColor: active ? theme.gold : theme.outlineVariant,
+                  },
+                  getThemedChipStyle(theme, themeConfig, themeMetrics, active)
+                    .container,
+                ])}
               >
                 <Text
                   style={{
                     fontSize: 11,
                     fontFamily: "Outfit_700Bold",
-                    color: active
-                      ? theme.onPrimaryContainer
-                      : theme.textSecondary,
+                    color: getThemedChipStyle(
+                      theme,
+                      themeConfig,
+                      themeMetrics,
+                      active
+                    ).textColor,
                   }}
                 >
                   {sec.label}
@@ -478,6 +507,7 @@ export default function CountyDetailScreen() {
           style={[
             styles.heroCard,
             { backgroundColor: theme.bgCard, borderColor: theme.border },
+            themedCardStyle,
           ]}
         >
           <View style={styles.heroBody}>
@@ -503,6 +533,7 @@ export default function CountyDetailScreen() {
                     backgroundColor: theme.bgElevated,
                     borderColor: theme.border,
                   },
+                  themedStatBoxStyle,
                 ]}
               >
                 <Text
@@ -529,6 +560,7 @@ export default function CountyDetailScreen() {
                     backgroundColor: theme.bgElevated,
                     borderColor: theme.border,
                   },
+                  themedStatBoxStyle,
                 ]}
               >
                 <Text
@@ -555,6 +587,7 @@ export default function CountyDetailScreen() {
                     backgroundColor: theme.bgElevated,
                     borderColor: theme.border,
                   },
+                  themedStatBoxStyle,
                 ]}
               >
                 <Text
@@ -591,6 +624,7 @@ export default function CountyDetailScreen() {
             style={[
               styles.infoCard,
               { backgroundColor: theme.bgCard, borderColor: theme.border },
+              themedCardStyle,
             ]}
           >
             <View
@@ -603,6 +637,7 @@ export default function CountyDetailScreen() {
                     backgroundColor: theme.bgElevated,
                     borderColor: theme.border,
                   },
+                  getThemedActionCircleStyle(theme, themeConfig, themeMetrics, 34),
                 ]}
               >
                 <Ionicons name="ribbon-outline" size={18} color={theme.gold} />
@@ -630,6 +665,7 @@ export default function CountyDetailScreen() {
                       backgroundColor: theme.bgElevated,
                       borderColor: theme.border,
                     },
+                    getThemedActionCircleStyle(theme, themeConfig, themeMetrics, 34),
                   ]}
                 >
                   <Ionicons name="person-outline" size={18} color={theme.sky} />
@@ -658,6 +694,7 @@ export default function CountyDetailScreen() {
                       backgroundColor: theme.bgElevated,
                       borderColor: theme.border,
                     },
+                    getThemedActionCircleStyle(theme, themeConfig, themeMetrics, 34),
                   ]}
                 >
                   <Ionicons
@@ -688,6 +725,7 @@ export default function CountyDetailScreen() {
                       backgroundColor: theme.bgElevated,
                       borderColor: theme.border,
                     },
+                    getThemedActionCircleStyle(theme, themeConfig, themeMetrics, 34),
                   ]}
                 >
                   <Ionicons
@@ -730,6 +768,7 @@ export default function CountyDetailScreen() {
                   borderColor: theme.border,
                   padding: 14,
                 },
+                themedCardStyle,
               ]}
             >
               <View
@@ -879,6 +918,7 @@ export default function CountyDetailScreen() {
                   padding: 14,
                   gap: 8,
                 },
+                themedCardStyle,
               ]}
             >
               <Text
@@ -915,9 +955,10 @@ export default function CountyDetailScreen() {
                               : mm >= 70
                               ? "rgba(26, 139, 209, 0.14)"
                               : theme.bgElevated,
+                          ...themedSubContainerStyle,
                         }}
                       >
-                        <Text style={{ fontSize: 7.5, color: theme.textMuted }}>
+                        <Text style={{ fontSize: 7.5, color: theme.textPrimary }}>
                           {MONTHS[idx]}
                         </Text>
                         <Text
@@ -956,13 +997,19 @@ export default function CountyDetailScreen() {
                 style={[
                   styles.constituencyChip,
                   { backgroundColor: theme.bgCard, borderColor: theme.border },
+                  themedChipStyle.container,
                 ]}
               >
                 <Text
                   style={[
                     styles.constituencyNumber,
-                    { color: theme.gold, backgroundColor: `${theme.gold}18` },
-                  , { flexShrink: 1 }]}
+                    {
+                      color: theme.textPrimary,
+                      backgroundColor: theme.surfaceContainerHigh,
+                    },
+                    themedSubContainerStyle,
+                    { flexShrink: 1 },
+                  ]}
                 >
                   {i + 1}
                 </Text>
@@ -994,6 +1041,7 @@ export default function CountyDetailScreen() {
                   padding: 14,
                   gap: 10,
                 },
+                themedCardStyle,
               ]}
             >
               {(URBAN_UTILITIES[county.slug] || []).map((u, idx, arr) => (
@@ -1042,6 +1090,7 @@ export default function CountyDetailScreen() {
                   padding: 14,
                   gap: 10,
                 },
+                themedCardStyle,
               ]}
             >
               {countySoils.map((s: any, idx: number) => (
@@ -1097,6 +1146,7 @@ export default function CountyDetailScreen() {
                   padding: 14,
                   gap: 8,
                 },
+                themedCardStyle,
               ]}
             >
               {filteredHospitals.slice(0, visibleCount).map((h: any, idx: number, arr: any[]) => (
@@ -1192,13 +1242,19 @@ export default function CountyDetailScreen() {
                   style={[
                     styles.constituencyChip,
                     { backgroundColor: theme.bgCard, borderColor: theme.border },
+                    themedChipStyle.container,
                   ]}
                 >
                   <Text
                     style={[
                       styles.constituencyNumber,
-                      { color: theme.gold, backgroundColor: `${theme.gold}18` },
-                    , { flexShrink: 1 }]}
+                      {
+                        color: theme.textPrimary,
+                        backgroundColor: theme.surfaceContainerHigh,
+                      },
+                      themedSubContainerStyle,
+                      { flexShrink: 1 },
+                    ]}
                   >
                     {p.code}
                   </Text>
@@ -1264,6 +1320,7 @@ export default function CountyDetailScreen() {
                   padding: 14,
                   gap: 8,
                 },
+                themedCardStyle,
               ]}
             >
               {countySchools.length > 0 && (
@@ -1342,6 +1399,7 @@ export default function CountyDetailScreen() {
             style={[
               styles.infoCard,
               { backgroundColor: theme.bgCard, borderColor: theme.border },
+              themedCardStyle,
             ]}
           >
             {quickServices.map((srv, idx) => (
@@ -1366,6 +1424,7 @@ export default function CountyDetailScreen() {
                       borderColor: theme.border,
                       marginRight: 4,
                     },
+                    getThemedActionCircleStyle(theme, themeConfig, themeMetrics, 34),
                   ]}
                 >
                   <Ionicons name={srv.icon} size={18} color={theme.gold} />
@@ -1417,13 +1476,19 @@ export default function CountyDetailScreen() {
                   style={[
                     styles.constituencyChip,
                     { backgroundColor: theme.bgCard, borderColor: theme.border },
+                    themedChipStyle.container,
                   ]}
                 >
                   <Text
                     style={[
                       styles.constituencyNumber,
-                      { color: theme.gold, backgroundColor: `${theme.gold}18` },
-                    , { flexShrink: 1 }]}
+                      {
+                        color: theme.textPrimary,
+                        backgroundColor: theme.surfaceContainerHigh,
+                      },
+                      themedSubContainerStyle,
+                      { flexShrink: 1 },
+                    ]}
                   >
                     {String(nb.code).padStart(3, "0")}
                   </Text>
@@ -1446,6 +1511,7 @@ export default function CountyDetailScreen() {
               style={[
                 styles.infoCard,
                 { backgroundColor: theme.bgCard, borderColor: theme.border },
+                themedCardStyle,
               ]}
             >
               {county.phone && (

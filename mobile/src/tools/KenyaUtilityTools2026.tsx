@@ -1,7 +1,16 @@
 import React, { useState, useMemo } from "react";
 import { StyleSheet, Text, View, TextInput, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useDynamicStyles, triggerHaptic, type ThemeColors } from "../theme";
+import {
+  useDynamicStyles,
+  triggerHaptic,
+  getThemedCardStyle,
+  getThemedStatBoxStyle,
+  getThemedChipStyle,
+  getThemedInputStyle,
+  type ThemeColors,
+} from "../theme";
+import type { ThemeConfig, ThemeMetrics } from "../lib/theme-engine";
 import utilData from "../shared/data/kenya-utility-tools-2026.json";
 import { getContrastInk } from "../theme";
 
@@ -50,7 +59,7 @@ export function EtimsMpesaReconcilerTool() {
   return (
     <View style={styles.wrap}>
       <View style={styles.kpiRow}>
-        <View style={[styles.kpiCard, { borderColor: `${theme.kenyaRedLight}66`, backgroundColor: `${theme.kenyaRedLight}18` }]}>
+        <View style={[styles.kpiCard, { borderColor: `${theme.kenyaRedLight}66`, backgroundColor: `${theme.kenyaRedLight}18` }, styles.statContainerOverride]}>
           <Text style={styles.kpiLabel}>30% TAX EXPOSURE</Text>
           <Text style={[styles.kpiValue, { color: theme.kenyaRedLight }]}>KES {summary.penalty.toLocaleString()}</Text>
           <Text style={styles.kpiSub}>Unreceipted: KES {summary.unreceipted.toLocaleString()}</Text>
@@ -155,7 +164,7 @@ export function OdpcHrRetentionVaultTool() {
           <Text style={styles.kpiValue}>{audit.mandatory ? "Mandatory" : "Below Threshold"}</Text>
           <Text style={styles.kpiSub}>10+ staff or &gt;KES 5M</Text>
         </View>
-        <View style={[styles.kpiCard, { borderColor: `${theme.kenyaRedLight}66`, backgroundColor: `${theme.kenyaRedLight}18` }]}>
+        <View style={[styles.kpiCard, { borderColor: `${theme.kenyaRedLight}66`, backgroundColor: `${theme.kenyaRedLight}18` }, styles.statContainerOverride]}>
           <Text style={styles.kpiLabel}>MAX DPA s.63 FINE</Text>
           <Text style={[styles.kpiValue, { color: theme.kenyaRedLight }]}>KES {audit.maxFine.toLocaleString()}</Text>
           <Text style={styles.kpiSub}>min(KES 5M, 1% turnover)</Text>
@@ -275,9 +284,9 @@ export function IcmsLandedCostArbitrageTool() {
           <Pressable
             key={p.hs}
             onPress={() => { triggerHaptic(6); setDutyIdx(i); }}
-            style={[styles.chipBtn, dutyIdx === i && { borderColor: theme.gold, backgroundColor: `${theme.gold}22` }]}
+            style={[styles.chipBtn, dutyIdx === i && styles.chipBtnActive]}
           >
-            <Text style={[styles.chipBtnText, dutyIdx === i && { color: theme.gold }]}>{Math.round(p.dutyRate * 100)}% ({p.hs})</Text>
+            <Text style={[styles.chipBtnText, dutyIdx === i && styles.chipBtnActiveText]}>{Math.round(p.dutyRate * 100)}% ({p.hs})</Text>
           </Pressable>
         ))}
       </View>
@@ -287,7 +296,7 @@ export function IcmsLandedCostArbitrageTool() {
           <Text style={styles.kpiValue}>KES {calc.indep.toLocaleString()}</Text>
           <Text style={styles.kpiSub}>Duty+VAT+IDF+RDL+Clearing</Text>
         </View>
-        <View style={[styles.kpiCard, { borderColor: `${theme.kenyaGreenLight}66`, backgroundColor: `${theme.kenyaGreenLight}18` }]}>
+        <View style={[styles.kpiCard, { borderColor: `${theme.kenyaGreenLight}66`, backgroundColor: `${theme.kenyaGreenLight}18` }, styles.statContainerOverride]}>
           <Text style={styles.kpiLabel}>CONSOLIDATOR</Text>
           <Text style={[styles.kpiValue, { color: theme.kenyaGreenLight }]}>KES {calc.cons.toLocaleString()}</Text>
           <Text style={styles.kpiSub}>{calc.spread >= 0 ? `Saves KES ${calc.spread.toLocaleString()}` : `Direct saves KES ${Math.abs(calc.spread).toLocaleString()}`}</Text>
@@ -445,9 +454,9 @@ export function KjseaPathwayEngineTool() {
           <Pressable
             key={p.id}
             onPress={() => { triggerHaptic(6); setPathwayIdx(idx); }}
-            style={[styles.chipBtn, pathwayIdx === idx && { borderColor: theme.gold, backgroundColor: `${theme.gold}22` }]}
+            style={[styles.chipBtn, pathwayIdx === idx && styles.chipBtnActive]}
           >
-            <Text style={[styles.chipBtnText, pathwayIdx === idx && { color: theme.gold }]}>{p.name} ({p.sharePct}%)</Text>
+            <Text style={[styles.chipBtnText, pathwayIdx === idx && styles.chipBtnActiveText]}>{p.name} ({p.sharePct}%)</Text>
           </Pressable>
         ))}
       </View>
@@ -538,7 +547,24 @@ export function ArdhisasaCadTitleAuditorTool() {
   );
 }
 
-function createStyles(theme: ThemeColors) {
+function createStyles(
+  theme: ThemeColors,
+  metrics?: ThemeMetrics,
+  _resolvedFonts?: { heading: string; body: string; bold: string },
+  themeConfig?: ThemeConfig
+) {
+  const cardTheme =
+    metrics && themeConfig ? getThemedCardStyle(theme, themeConfig, metrics) : {};
+  const statBoxTheme =
+    metrics && themeConfig ? getThemedStatBoxStyle(theme, themeConfig, metrics) : {};
+  const statContainerOverride =
+    themeConfig?.showStatContainers === false ? statBoxTheme : {};
+  const chipTheme =
+    metrics && themeConfig ? getThemedChipStyle(theme, themeConfig, metrics) : null;
+  const activeChipTheme =
+    metrics && themeConfig ? getThemedChipStyle(theme, themeConfig, metrics, true) : null;
+  const inputTheme =
+    metrics && themeConfig ? getThemedInputStyle(theme, themeConfig, metrics) : {};
   return StyleSheet.create({
     wrap: { gap: 12 },
     label: { fontSize: 11, fontWeight: "700", color: theme.textMuted, marginBottom: 4, textTransform: "uppercase" },
@@ -553,20 +579,53 @@ function createStyles(theme: ThemeColors) {
       paddingVertical: 10,
       fontSize: 13,
       fontWeight: "600",
+      ...inputTheme,
     },
     primaryBtn: { backgroundColor: theme.gold, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 12 },
     primaryBtnText: { color: getContrastInk(theme.gold), fontWeight: "800", fontSize: 12.5 },
     kpiRow: { flexDirection: "row", gap: 10 },
-    kpiCard: { flex: 1, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.bgCard, borderRadius: 14, padding: 12 },
+    kpiCard: {
+      flex: 1,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.bgCard,
+      borderRadius: 14,
+      padding: 12,
+      ...statBoxTheme,
+    },
+    statContainerOverride,
     kpiLabel: { fontSize: 10, fontWeight: "800", color: theme.textMuted, letterSpacing: 0.4 },
     kpiValue: { fontSize: 16, fontWeight: "900", color: theme.text, marginTop: 4 },
     kpiSub: { fontSize: 11, color: theme.textSecondary, marginTop: 2 },
-    card: { borderWidth: 1, borderColor: theme.border, backgroundColor: theme.bgCard, borderRadius: 14, padding: 12 },
+    card: {
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.bgCard,
+      borderRadius: 14,
+      padding: 12,
+      ...cardTheme,
+    },
     rowBetween: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 },
     cardTitle: { fontSize: 13, fontWeight: "700", color: theme.text },
     cardSub: { fontSize: 11.5, color: theme.textSecondary, marginTop: 3 },
     amountText: { fontSize: 13.5, fontWeight: "800", color: theme.gold },
-    chipBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.bgElevated },
-    chipBtnText: { fontSize: 11, fontWeight: "700", color: theme.textSecondary },
+    chipBtn: {
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.bgElevated,
+      ...chipTheme?.container,
+    },
+    chipBtnActive: activeChipTheme?.container ?? {},
+    chipBtnText: {
+      fontSize: 11,
+      fontWeight: "700",
+      color: chipTheme?.textColor ?? theme.textSecondary,
+    },
+    chipBtnActiveText: {
+      color: activeChipTheme?.textColor ?? theme.textPrimary,
+    },
   });
 }

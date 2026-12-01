@@ -18,6 +18,9 @@ import {
   KenyaStripe,
   AndroidTopAppBar,
   getThemedCardStyle,
+  getThemedStatBoxStyle,
+  getThemedInputStyle,
+  getThemedChipStyle,
   triggerHaptic,
 } from "../src/theme";
 import { ThemedIcon, ThemedIconBadge } from "../src/components/ThemedIcon";
@@ -54,6 +57,8 @@ export default function AccountScreen() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const themedCardStyle = getThemedCardStyle(theme, themeConfig, themeMetrics);
+  const themedStatBoxStyle = getThemedStatBoxStyle(theme, themeConfig, themeMetrics);
+  const themedInputStyle = getThemedInputStyle(theme, themeConfig, themeMetrics);
 
   const handleGoBack = useCallback(() => {
     if (router.canGoBack()) {
@@ -263,15 +268,18 @@ export default function AccountScreen() {
                     ].map((stat) => (
                       <View
                         key={stat.label}
-                        style={{
-                          flexGrow: 1,
-                          minWidth: "45%",
-                          backgroundColor: theme.bgElevated,
-                          borderColor: theme.border,
-                          borderWidth: 1,
-                          borderRadius: 12,
-                          padding: 10,
-                        }}
+                        style={[
+                          {
+                            flexGrow: 1,
+                            minWidth: "45%",
+                            backgroundColor: theme.bgElevated,
+                            borderColor: theme.border,
+                            borderWidth: 1,
+                            borderRadius: 12,
+                            padding: 10,
+                          },
+                          themedStatBoxStyle,
+                        ]}
                       >
                         <Text style={{ color: theme.gold, fontSize: 16, fontWeight: "800" }}>{stat.val}</Text>
                         <Text style={{ color: theme.textMuted, fontSize: 11, marginTop: 2 }}>{stat.label}</Text>
@@ -293,8 +301,8 @@ export default function AccountScreen() {
                     }
                   }}
                   style={({ pressed }) => ({
-                    backgroundColor: `${theme.gold}22`,
-                    borderColor: `${theme.gold}55`,
+                    backgroundColor: theme.gold,
+                    borderColor: theme.gold,
                     borderWidth: 1,
                     borderRadius: 12,
                     paddingVertical: 11,
@@ -306,8 +314,8 @@ export default function AccountScreen() {
                     marginTop: 6,
                   })}
                 >
-                  <ThemedIcon name="sync-outline" size={16} color={theme.gold} />
-                  <Text style={{ color: theme.gold, fontWeight: "800", fontSize: 13 }}>
+                  <ThemedIcon name="sync-outline" size={16} color={getContrastInk(theme.gold)} />
+                  <Text style={{ color: getContrastInk(theme.gold), fontWeight: "800", fontSize: 13 }}>
                     {syncing ? t("account.syncing") : t("account.syncNow")}
                   </Text>
                 </Pressable>
@@ -553,16 +561,19 @@ export default function AccountScreen() {
                       onChangeText={setName}
                       placeholder={t("account.fullNamePlaceholder")}
                       placeholderTextColor={theme.textMuted}
-                      style={{
-                        backgroundColor: theme.bgElevated,
-                        borderColor: theme.border,
-                        borderWidth: 1,
-                        borderRadius: 12,
-                        paddingHorizontal: 14,
-                        paddingVertical: 12,
-                        color: theme.textPrimary,
-                        fontSize: 14,
-                      }}
+                      style={[
+                        {
+                          backgroundColor: theme.bgElevated,
+                          borderColor: theme.border,
+                          borderWidth: 1,
+                          borderRadius: 12,
+                          paddingHorizontal: 14,
+                          paddingVertical: 12,
+                          color: theme.textPrimary,
+                          fontSize: 14,
+                        },
+                        themedInputStyle,
+                      ]}
                     />
                   </View>
                 )}
@@ -578,16 +589,19 @@ export default function AccountScreen() {
                     keyboardType="email-address"
                     placeholder={t("account.emailPlaceholder")}
                     placeholderTextColor={theme.textMuted}
-                    style={{
-                      backgroundColor: theme.bgElevated,
-                      borderColor: theme.border,
-                      borderWidth: 1,
-                      borderRadius: 12,
-                      paddingHorizontal: 14,
-                      paddingVertical: 12,
-                      color: theme.textPrimary,
-                      fontSize: 14,
-                    }}
+                    style={[
+                      {
+                        backgroundColor: theme.bgElevated,
+                        borderColor: theme.border,
+                        borderWidth: 1,
+                        borderRadius: 12,
+                        paddingHorizontal: 14,
+                        paddingVertical: 12,
+                        color: theme.textPrimary,
+                        fontSize: 14,
+                      },
+                      themedInputStyle,
+                    ]}
                   />
                 </View>
 
@@ -626,17 +640,20 @@ export default function AccountScreen() {
                         secureTextEntry={!showPassword}
                         placeholder={t("account.passwordPlaceholder")}
                         placeholderTextColor={theme.textMuted}
-                        style={{
-                          backgroundColor: theme.bgElevated,
-                          borderColor: theme.border,
-                          borderWidth: 1,
-                          borderRadius: 12,
-                          paddingHorizontal: 14,
-                          paddingRight: 44,
-                          paddingVertical: 12,
-                          color: theme.textPrimary,
-                          fontSize: 14,
-                        }}
+                        style={[
+                          {
+                            backgroundColor: theme.bgElevated,
+                            borderColor: theme.border,
+                            borderWidth: 1,
+                            borderRadius: 12,
+                            paddingHorizontal: 14,
+                            paddingRight: 44,
+                            paddingVertical: 12,
+                            color: theme.textPrimary,
+                            fontSize: 14,
+                          },
+                          themedInputStyle,
+                        ]}
                       />
                       <Pressable
                         onPress={() => setShowPassword((v) => !v)}
@@ -663,16 +680,19 @@ export default function AccountScreen() {
                       secureTextEntry={!showPassword}
                       placeholder={t("account.confirmPasswordPlaceholder")}
                       placeholderTextColor={theme.textMuted}
-                      style={{
-                        backgroundColor: theme.bgElevated,
-                        borderColor: theme.border,
-                        borderWidth: 1,
-                        borderRadius: 12,
-                        paddingHorizontal: 14,
-                        paddingVertical: 12,
-                        color: theme.textPrimary,
-                        fontSize: 14,
-                      }}
+                      style={[
+                        {
+                          backgroundColor: theme.bgElevated,
+                          borderColor: theme.border,
+                          borderWidth: 1,
+                          borderRadius: 12,
+                          paddingHorizontal: 14,
+                          paddingVertical: 12,
+                          color: theme.textPrimary,
+                          fontSize: 14,
+                        },
+                        themedInputStyle,
+                      ]}
                     />
                   </View>
                 )}
@@ -757,6 +777,12 @@ export default function AccountScreen() {
             <View style={{ flexDirection: "row", gap: 6 }}>
               {(["en", "sw"] as const).map((lang) => {
                 const active = language === lang;
+                const languageChipStyle = getThemedChipStyle(
+                  theme,
+                  themeConfig,
+                  themeMetrics,
+                  active
+                );
                 return (
                   <Pressable
                     key={lang}
@@ -764,18 +790,21 @@ export default function AccountScreen() {
                       triggerHaptic(6);
                       setLanguage(lang);
                     }}
-                    style={{
-                      paddingHorizontal: 12,
-                      paddingVertical: 6,
-                      borderRadius: 999,
-                      backgroundColor: active ? theme.gold : theme.bgElevated,
-                      borderWidth: 1,
-                      borderColor: active ? theme.gold : theme.border,
-                    }}
+                    style={[
+                      {
+                        paddingHorizontal: 12,
+                        paddingVertical: 6,
+                        borderRadius: 999,
+                        backgroundColor: active ? theme.gold : theme.bgElevated,
+                        borderWidth: 1,
+                        borderColor: active ? theme.gold : theme.border,
+                      },
+                      languageChipStyle.container,
+                    ]}
                   >
                     <Text
                       style={{
-                        color: active ? getContrastInk(theme.gold) : theme.textSecondary,
+                        color: languageChipStyle.textColor,
                         fontSize: 12,
                         fontWeight: "700",
                       }}

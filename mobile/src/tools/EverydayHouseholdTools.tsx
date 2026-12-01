@@ -4,6 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   useTheme,
   getThemedCardStyle,
+  getThemedStatBoxStyle,
   getThemedInputStyle,
   triggerHaptic,
   pressableStyle,
@@ -42,7 +43,10 @@ function useEverydayToolTheme() {
     () => getThemedInputStyle(theme, themeConfig, themeMetrics),
     [theme, themeConfig, themeMetrics]
   );
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const styles = useMemo(
+    () => createStyles(theme, themeConfig, themeMetrics),
+    [theme, themeConfig, themeMetrics]
+  );
   const warnColor = isDark ? "#FBBF24" : "#92400E";
   const warnBorder = isDark ? "#F59E0B66" : "#92400E66";
   const warnBg = isDark ? "#F59E0B1A" : "#92400E14";
@@ -146,6 +150,7 @@ export function SchoolFeeCapAuditorTool() {
               backgroundColor:
                 audit.overcharge > 0 ? `${theme.kenyaRedLight}16` : `${theme.kenyaGreenLight}16`,
             },
+            styles.statContainerOverride,
           ]}
         >
           <Text style={styles.kpiLabel}>
@@ -470,6 +475,7 @@ export function CookingFuelComparatorTool() {
             cardBase,
             styles.kpiCard,
             { borderColor: `${theme.kenyaGreenLight}66`, backgroundColor: `${theme.kenyaGreenLight}16` },
+            styles.statContainerOverride,
           ]}
         >
           <Text style={styles.kpiLabel}>MONTHLY SAVINGS (EPC)</Text>
@@ -683,6 +689,7 @@ export function AuctioneerFeeShieldTool() {
               backgroundColor:
                 calc.overcharge > 0 ? `${theme.kenyaRedLight}16` : `${theme.kenyaGreenLight}16`,
             },
+            styles.statContainerOverride,
           ]}
         >
           <Text style={styles.kpiLabel}>
@@ -1316,6 +1323,7 @@ export function DukaHustleUbpTool() {
               backgroundColor:
                 calc.netProfit >= 0 ? `${theme.kenyaGreenLight}16` : `${theme.kenyaRedLight}16`,
             },
+            styles.statContainerOverride,
           ]}
         >
           <Text style={styles.kpiLabel}>NET MONTHLY PROFIT</Text>
@@ -1653,6 +1661,7 @@ export function FuneralHarambeePlannerTool() {
               backgroundColor:
                 calc.fundingGap > 0 ? `${theme.kenyaRedLight}16` : `${theme.kenyaGreenLight}16`,
             },
+            styles.statContainerOverride,
           ]}
         >
           <Text style={styles.kpiLabel}>
@@ -1810,7 +1819,15 @@ export function FuneralHarambeePlannerTool() {
   );
 }
 
-function createStyles(theme: ThemeColors) {
+function createStyles(
+  theme: ThemeColors,
+  themeConfig?: ReturnType<typeof useTheme>["themeConfig"],
+  themeMetrics?: ReturnType<typeof useTheme>["themeMetrics"]
+) {
+  const statContainerOverride =
+    themeConfig?.showStatContainers === false && themeMetrics
+      ? getThemedStatBoxStyle(theme, themeConfig, themeMetrics)
+      : null;
   return StyleSheet.create({
     wrap: { gap: 12 },
     sectionLabel: {
@@ -1864,7 +1881,14 @@ function createStyles(theme: ThemeColors) {
     },
     primaryBtnText: { color: getContrastInk(theme.gold), fontWeight: "800", fontSize: 12.5 },
     kpiRow: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-    kpiCard: { flexGrow: 1, flexBasis: "45%", minWidth: 140, padding: 12 },
+    kpiCard: {
+      flexGrow: 1,
+      flexBasis: "45%",
+      minWidth: 140,
+      padding: 12,
+      ...(statContainerOverride ?? {}),
+    },
+    statContainerOverride: statContainerOverride ?? {},
     kpiLabel: { fontSize: 10, fontWeight: "800", color: theme.textMuted, letterSpacing: 0.4 },
     kpiValue: { fontSize: 16, fontWeight: "900", color: theme.text, marginTop: 4 },
     kpiSub: { fontSize: 11, color: theme.textSecondary, marginTop: 2 },

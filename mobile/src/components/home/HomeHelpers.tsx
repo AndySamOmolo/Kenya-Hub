@@ -19,10 +19,12 @@ import {
   pressableStyle,
   triggerHaptic,
   getThemedCardStyle,
+  getThemedChipStyle,
+  getThemedActionCircleStyle,
   hexToRgba,
   darkColors,
 } from "../../theme";
-import type { HomeLayoutPreset, ThemeConfig, ThemeMetrics } from "../../lib/theme-engine";
+import { getAccessibleTextColor, type HomeLayoutPreset, type ThemeConfig, type ThemeMetrics } from "../../lib/theme-engine";
 import { TOOLS, getCategoryInfo } from "../../shared/lib/tools-registry";
 import { INITIAL_RANDOM_WORDS } from "../../shared/data/dictionaries/random-words";
 import {
@@ -618,6 +620,9 @@ export const FeaturedLanguageWidget = React.memo(function FeaturedLanguageWidget
     learnStats.langId === currentFeatured.id && learnStats.totalXP > 0;
   const isFrameless = themeConfig.surfaceStyle === "frameless";
   const showTrailingArrows = themeConfig.showTrailingArrows !== false;
+  const badgeContainer = getThemedChipStyle(theme, themeConfig, themeMetrics).container;
+  const badgeBackground = hexToRgba(theme.gold, 0.13);
+  const greetingBackground = hexToRgba(theme.gold, 0.09);
 
   return (
     <View
@@ -639,27 +644,27 @@ export const FeaturedLanguageWidget = React.memo(function FeaturedLanguageWidget
           <View
             style={[
               styles.widgetBadgePill,
-              { backgroundColor: hexToRgba(theme.gold, 0.13) },
+              badgeContainer,
+              themeConfig.showChipContainers !== false && { backgroundColor: badgeBackground },
             ]}
           >
-            <ThemedIcon name="school" size={12} color={theme.gold} scaleWithTheme={false} />
-            <Text style={[styles.widgetBadgeText, { color: theme.gold }]}>
+            <ThemedIcon name="school" size={12} color={getAccessibleTextColor(theme.gold, badgeBackground, theme.bgPrimary, 3)} scaleWithTheme={false} />
+            <Text style={[styles.widgetBadgeText, { color: themeConfig.showChipContainers === false ? theme.textSecondary : getAccessibleTextColor(theme.gold, badgeBackground, theme.bgPrimary) }]}>
               23 COURSES
             </Text>
           </View>
           <View
-            style={{
-              backgroundColor: hexToRgba(theme.gold, 0.09),
-              paddingHorizontal: 6,
-              paddingVertical: 1.5,
-              borderRadius: 999,
-            }}
+            style={[
+              badgeContainer,
+              themeConfig.showChipContainers !== false ? { backgroundColor: greetingBackground } : null,
+              { paddingHorizontal: 6, paddingVertical: 1.5 },
+            ]}
           >
             <Text
               style={{
                 fontSize: 9.5,
                 fontFamily: resolvedFonts.heading,
-                color: theme.gold,
+                color: themeConfig.showChipContainers === false ? theme.textSecondary : getAccessibleTextColor(theme.gold, greetingBackground, theme.bgPrimary),
               }}
             >
               “{currentFeatured.greeting}”
@@ -782,6 +787,8 @@ export const WordOfTheMomentWidget = React.memo(function WordOfTheMomentWidget({
   if (!currentWord) return null;
   const isFrameless = themeConfig.surfaceStyle === "frameless";
   const showTrailingArrows = themeConfig.showTrailingArrows !== false;
+  const badgeContainer = getThemedChipStyle(theme, themeConfig, themeMetrics).container;
+  const badgeBackground = hexToRgba(theme.kenyaGreenLight, 0.16);
 
   return (
     <View
@@ -799,11 +806,12 @@ export const WordOfTheMomentWidget = React.memo(function WordOfTheMomentWidget({
         <View
           style={[
             styles.widgetBadgePill,
-            { backgroundColor: hexToRgba(theme.kenyaGreenLight, 0.16) },
+            badgeContainer,
+            themeConfig.showChipContainers !== false && { backgroundColor: badgeBackground },
           ]}
         >
-          <ThemedIcon name="sparkles" size={12} color={theme.kenyaGreenLight} scaleWithTheme={false} />
-          <Text style={[styles.widgetBadgeText, { color: theme.kenyaGreenLight }]}>
+          <ThemedIcon name="sparkles" size={12} color={getAccessibleTextColor(theme.kenyaGreenLight, badgeBackground, theme.bgPrimary, 3)} scaleWithTheme={false} />
+          <Text style={[styles.widgetBadgeText, { color: themeConfig.showChipContainers === false ? theme.textSecondary : getAccessibleTextColor(theme.kenyaGreenLight, badgeBackground, theme.bgPrimary) }]}>
             {currentWord.langName.toUpperCase()} WORD
           </Text>
         </View>
@@ -907,6 +915,13 @@ export const PopularToolRow = React.memo(function PopularToolRow({
   const showCategoryBadges = themeConfig.showCategoryBadges !== false;
   const showCardDescriptions = themeConfig.showCardDescriptions !== false;
   const showTrailingArrows = themeConfig.showTrailingArrows !== false;
+  const categoryChip = getThemedChipStyle(theme, themeConfig, themeMetrics).container;
+  const categoryChipBackground = hexToRgba(categoryColor, 0.09);
+  const pinnedIconBackground = themeConfig.showIconContainers !== false
+    ? hexToRgba(theme.gold, 0.13)
+    : "rgba(0,0,0,0)";
+  const pinnedIconColor = getAccessibleTextColor(theme.gold, pinnedIconBackground, theme.bgCard, 3);
+  const actionCircleStyle = getThemedActionCircleStyle(theme, themeConfig, themeMetrics, 30);
   const badgeBaseSize = isGridTile ? 42 : isCompact ? 32 : 36;
   const badgeIconSize = isGridTile ? 21 : isCompact ? 16 : 19;
 
@@ -961,14 +976,14 @@ export const PopularToolRow = React.memo(function PopularToolRow({
             <View
               style={[
                 styles.miniCategoryPill,
-                {
-                  backgroundColor: hexToRgba(categoryColor, 0.09),
-                  alignSelf: "flex-start",
-                  marginBottom: 3,
-                },
+                categoryChip,
+                themeConfig.showChipContainers !== false
+                  ? { backgroundColor: categoryChipBackground }
+                  : null,
+                { alignSelf: "flex-start", marginBottom: 3 },
               ]}
             >
-              <Text style={[styles.miniCategoryText, { color: categoryColor }]}>
+              <Text style={[styles.miniCategoryText, { color: getAccessibleTextColor(categoryColor, themeConfig.showChipContainers === false ? "rgba(0,0,0,0)" : categoryChipBackground, themeConfig.showChipContainers === false ? theme.bgCard : theme.bgPrimary) }]}>
                 {catInfo?.name || tool.category}
               </Text>
             </View>
@@ -1003,17 +1018,16 @@ export const PopularToolRow = React.memo(function PopularToolRow({
             hitSlop={10}
             style={pressableStyle([
               styles.popularToolPinBtn,
-              {
-                backgroundColor: isPinned
-                  ? hexToRgba(theme.gold, 0.13)
-                  : theme.surfaceContainerHigh,
-              },
+              actionCircleStyle,
+              themeConfig.showIconContainers !== false
+                ? { backgroundColor: isPinned ? pinnedIconBackground : theme.surfaceContainerHigh }
+                : null,
             ])}
           >
             <ThemedIcon
               name={isPinned ? "bookmark" : "bookmark-outline"}
               size={15}
-              color={isPinned ? theme.gold : theme.textMuted}
+              color={isPinned ? pinnedIconColor : theme.textMuted}
               pack={isPinned ? "filled" : undefined}
               scaleWithTheme={false}
             />
