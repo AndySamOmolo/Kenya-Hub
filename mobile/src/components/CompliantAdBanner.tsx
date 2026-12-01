@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { useTheme } from "../theme";
+import { getThemedCardStyle, useTheme } from "../theme";
 import {
-  USE_ADMOB_TEST_ADS,
   getMobileAdsModule,
   getMobileAdsState,
   initializeMobileAdsWithConsent,
+  resolveAdUnitId,
+  subscribeToMobileAdsState,
 } from "../lib/mobile-ads";
 
 interface CompliantAdBannerProps {
@@ -19,47 +20,36 @@ export function CompliantAdBanner({
   unitId,
   visible = true,
 }: CompliantAdBannerProps) {
-  const { theme } = useTheme();
-  const [ready, setReady] = useState(() => {
-    const s = getMobileAdsState();
-    return s.sdkAvailable && s.initialized && s.canRequestAds;
-  });
+  const { theme, themeConfig, themeMetrics } = useTheme();
+  const [adsState, setAdsState] = useState(getMobileAdsState);
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => subscribeToMobileAdsState(setAdsState), []);
 
   useEffect(() => {
     if (!visible) return;
-    let active = true;
-    void initializeMobileAdsWithConsent().then((state) => {
-      if (active) {
-        setReady(state.sdkAvailable && state.initialized && state.canRequestAds);
-      }
-    });
-    return () => {
-      active = false;
-    };
+    setFailed(false);
+    void initializeMobileAdsWithConsent();
   }, [visible]);
 
+  const cardStyle = useMemo(
+    () => getThemedCardStyle(theme, themeConfig, themeMetrics),
+    [theme, themeConfig, themeMetrics]
+  );
+
+  const ready = adsState.sdkAvailable && adsState.initialized && adsState.canRequestAds;
   if (!visible || !ready || failed) return null;
 
   const gma = getMobileAdsModule();
   if (!gma) return null;
 
-  const adsState = getMobileAdsState();
-  const { BannerAd, BannerAdSize, TestIds } = gma;
-  const resolvedUnitId = USE_ADMOB_TEST_ADS
-    ? TestIds.ADAPTIVE_BANNER
-    : unitId;
+  const { BannerAd, BannerAdSize } = gma;
+  const resolvedUnitId = resolveAdUnitId("banner", unitId);
   if (!resolvedUnitId) return null;
 
   return (
     <View
-      style={[
-        styles.wrapper,
-        {
-          backgroundColor: theme.surfaceContainer,
-          borderColor: theme.outlineVariant,
-        },
-      ]}
+      style={[styles.wrapper, cardStyle]}
       accessible
       accessibilityLabel="Advertisement"
     >

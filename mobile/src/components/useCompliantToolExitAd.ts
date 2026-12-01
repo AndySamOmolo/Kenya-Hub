@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { InterstitialAd } from "react-native-google-mobile-ads";
 import {
-  ADMOB_INTERSTITIAL_UNIT_ID,
-  USE_ADMOB_TEST_ADS,
   getMobileAdsModule,
   getMobileAdsState,
   initializeMobileAdsWithConsent,
+  resolveAdUnitId,
+  subscribeToMobileAdsState,
 } from "../lib/mobile-ads";
 
 const MIN_TOOL_SESSION_MS = 90_000;
@@ -17,9 +17,15 @@ export function useCompliantToolExitAd(screenKey: string | null) {
   const interstitialRef = useRef<InterstitialAd | null>(null);
   const loadedRef = useRef(false);
   const pendingNavigationRef = useRef<(() => void) | null>(null);
+  const [adsState, setAdsState] = useState(getMobileAdsState);
+
+  useEffect(() => subscribeToMobileAdsState(setAdsState), []);
 
   useEffect(() => {
     enteredAt.current = Date.now();
+  }, [screenKey]);
+
+  useEffect(() => {
     loadedRef.current = false;
 
     if (!screenKey) return;
@@ -41,9 +47,9 @@ export function useCompliantToolExitAd(screenKey: string | null) {
         const gma = getMobileAdsModule();
         if (!gma) return;
 
-        const unitId = USE_ADMOB_TEST_ADS
-          ? gma.TestIds.INTERSTITIAL
-          : ADMOB_INTERSTITIAL_UNIT_ID;
+        const unitId = resolveAdUnitId("interstitial");
+        if (!unitId) return;
+
         const ad = gma.InterstitialAd.createForAdRequest(unitId, {
           requestNonPersonalizedAdsOnly: state.requestNonPersonalizedAdsOnly,
         });
@@ -73,7 +79,12 @@ export function useCompliantToolExitAd(screenKey: string | null) {
       interstitialRef.current = null;
       loadedRef.current = false;
     };
-  }, [screenKey]);
+  }, [
+    screenKey,
+    adsState.canRequestAds,
+    adsState.initialized,
+    adsState.requestNonPersonalizedAdsOnly,
+  ]);
 
   return useCallback(
     (navigate: () => void) => {

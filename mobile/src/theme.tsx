@@ -434,6 +434,11 @@ export function buildThemeKey(cfg: ThemeConfig, colorsObj: ThemeColors, dark: bo
     cfg.showHomeGreeting ? "1" : "0",
     cfg.showDailyWidgets ? "1" : "0",
     cfg.showOfflinePill ? "1" : "0",
+    cfg.showCardContainers !== false ? "1" : "0",
+    cfg.showNestedContainers !== false ? "1" : "0",
+    cfg.showStatContainers !== false ? "1" : "0",
+    cfg.showIconContainers !== false ? "1" : "0",
+    cfg.showChipContainers !== false ? "1" : "0",
     customSig,
   ].join("|");
 }
@@ -946,7 +951,7 @@ export function getThemedCardStyle(
   themeConfig: ThemeConfig,
   themeMetrics: ThemeMetrics
 ): ThemedCardStyle {
-  if (themeConfig.surfaceStyle === "frameless") {
+  if (themeConfig.surfaceStyle === "frameless" || themeConfig.showCardContainers === false) {
     return {
       borderRadius: 0,
       borderWidth: 0,
@@ -1090,7 +1095,15 @@ export function getThemedCardStyle(
       break;
   }
 
-  const isFlatCraftSurface = themeConfig.surfaceStyle === "glass" || themeConfig.surfaceStyle === "paper-ink" || themeConfig.surfaceStyle === "neo-brutal" || themeConfig.surfaceStyle === "inset-tray";
+  const isFlatCraftSurface =
+    themeConfig.surfaceStyle === "glass" ||
+    themeConfig.surfaceStyle === "paper-ink" ||
+    themeConfig.surfaceStyle === "neo-brutal" ||
+    themeConfig.surfaceStyle === "inset-tray" ||
+    themeConfig.surfaceStyle === "swiss-ledger" ||
+    themeConfig.surfaceStyle === "riso-overprint" ||
+    themeConfig.surfaceStyle === "braun-chassis" ||
+    themeConfig.surfaceStyle === "avionics-panel";
   const clampedAndroidElevation = isAndroid ? (isFlatCraftSurface ? 0 : Math.min(3, Math.max(0, elevation))) : 0;
 
   const cardStyle: ThemedCardStyle = {
@@ -1115,6 +1128,27 @@ export function getThemedCardStyle(
     cardStyle.borderTopWidth = Math.max(2, borderWidth + 1);
   } else if (themeConfig.surfaceStyle === "paper-ink") {
     cardStyle.borderBottomWidth = Math.max(2, borderWidth + 0.75);
+  } else if (themeConfig.surfaceStyle === "braun-chassis") {
+    cardStyle.borderBottomWidth = Math.max(2.5, borderWidth + 1);
+    cardStyle.borderBottomColor = theme.outline;
+  } else if (themeConfig.surfaceStyle === "swiss-ledger") {
+    cardStyle.borderTopWidth = Math.max(2.5, borderWidth + 1);
+    cardStyle.borderTopColor = theme.textPrimary;
+  } else if (themeConfig.surfaceStyle === "riso-overprint") {
+    cardStyle.borderBottomWidth = Math.max(3, borderWidth + 1);
+    cardStyle.borderRightWidth = Math.max(3, borderWidth + 1);
+    cardStyle.borderBottomColor = theme.gold;
+    cardStyle.borderRightColor = theme.gold;
+  } else if (themeConfig.surfaceStyle === "horology-bezel") {
+    cardStyle.borderTopWidth = Math.max(2, borderWidth + 0.5);
+    cardStyle.borderTopColor = theme.gold;
+  } else if (themeConfig.surfaceStyle === "avionics-panel") {
+    cardStyle.borderTopWidth = Math.max(2, borderWidth + 0.5);
+    cardStyle.borderTopColor = theme.gold;
+    cardStyle.borderBottomWidth = Math.max(2, borderWidth + 0.5);
+  } else if (themeConfig.surfaceStyle === "ceramic-glaze") {
+    cardStyle.borderBottomWidth = Math.max(2.25, borderWidth + 1);
+    cardStyle.borderBottomColor = hexToRgba(theme.outline, 0.7);
   }
 
   switch (themeConfig.cardAccentStyle) {
@@ -1213,6 +1247,393 @@ export function getThemedCardStyle(
     cardStyle.overflow = "hidden";
   }
   return cardStyle;
+}
+
+/**
+ * Computes a nested sub-container / inner metric strip style obeying Atlas surfaceStyle
+ * and the user's showNestedContainers toggle.
+ */
+export function getThemedSubContainerStyle(
+  theme: ThemeColors,
+  themeConfig: ThemeConfig,
+  themeMetrics: ThemeMetrics
+): ViewStyle {
+  if (themeConfig.showNestedContainers === false) {
+    return {
+      backgroundColor: "transparent",
+      borderWidth: 0,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: hexToRgba(theme.outlineVariant, 0.7),
+      borderColor: "transparent",
+      borderRadius: 0,
+      paddingHorizontal: 0,
+      elevation: 0,
+    };
+  }
+  const radius = Math.max(0, Math.round(themeMetrics.cardRadiusPx * 0.72));
+  const bw = Math.max(StyleSheet.hairlineWidth, themeMetrics.borderWidthPx);
+  switch (themeConfig.surfaceStyle) {
+    case "braun-chassis":
+      return {
+        backgroundColor: theme.isDark ? theme.surfaceContainerLowest : theme.bgSecondary,
+        borderColor: theme.outline,
+        borderWidth: Math.max(1, bw),
+        borderTopWidth: 1.5,
+        borderRadius: Math.min(4, radius),
+      };
+    case "swiss-ledger":
+      return {
+        backgroundColor: "transparent",
+        borderWidth: 0,
+        borderTopWidth: 1.5,
+        borderBottomWidth: 1,
+        borderTopColor: theme.textPrimary,
+        borderBottomColor: theme.outline,
+        borderRadius: 0,
+      };
+    case "riso-overprint":
+      return {
+        backgroundColor: hexToRgba(theme.gold, theme.isDark ? 0.1 : 0.07),
+        borderColor: theme.gold,
+        borderWidth: 1.25,
+        borderStyle: "dashed",
+        borderRadius: 0,
+      };
+    case "horology-bezel":
+      return {
+        backgroundColor: theme.surfaceContainerLowest,
+        borderColor: hexToRgba(theme.gold, 0.55),
+        borderWidth: 1,
+        borderRadius: Math.min(4, radius),
+      };
+    case "avionics-panel":
+      return {
+        backgroundColor: theme.isDark ? theme.surfaceContainerLowest : theme.surfaceContainerHigh,
+        borderColor: hexToRgba(theme.gold, 0.65),
+        borderWidth: 1,
+        borderLeftWidth: 2.5,
+        borderLeftColor: theme.gold,
+        borderRadius: 3,
+      };
+    case "ceramic-glaze":
+      return {
+        backgroundColor: theme.surfaceContainerLow,
+        borderColor: hexToRgba(theme.outline, 0.5),
+        borderWidth: 1,
+        borderRadius: Math.max(10, radius),
+      };
+    case "neo-brutal":
+      return {
+        backgroundColor: theme.surfaceContainerLow,
+        borderColor: theme.textPrimary,
+        borderWidth: 1.5,
+        borderBottomWidth: 2.5,
+        borderRadius: Math.min(4, radius),
+      };
+    case "paper-ink":
+      return {
+        backgroundColor: hexToRgba(theme.surfaceContainerLow, 0.55),
+        borderWidth: 0,
+        borderTopWidth: 1,
+        borderBottomWidth: 1,
+        borderTopColor: hexToRgba(theme.textPrimary, 0.22),
+        borderBottomColor: hexToRgba(theme.textPrimary, 0.22),
+        borderRadius: 0,
+      };
+    case "frameless":
+    case "flat":
+      return {
+        backgroundColor: theme.surfaceContainerLow,
+        borderColor: "transparent",
+        borderWidth: 0,
+        borderRadius: radius,
+      };
+    default:
+      return {
+        backgroundColor: theme.surfaceContainerHigh,
+        borderColor: theme.outlineVariant,
+        borderWidth: bw,
+        borderRadius: radius,
+      };
+  }
+}
+
+/**
+ * Computes a KPI / summary stat tile style obeying Atlas surfaceStyle and showStatContainers.
+ */
+export function getThemedStatBoxStyle(
+  theme: ThemeColors,
+  themeConfig: ThemeConfig,
+  themeMetrics: ThemeMetrics
+): ViewStyle {
+  if (themeConfig.showStatContainers === false) {
+    return {
+      backgroundColor: "transparent",
+      borderWidth: 0,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: hexToRgba(theme.outlineVariant, 0.75),
+      borderColor: "transparent",
+      borderRadius: 0,
+      elevation: 0,
+      shadowOpacity: 0,
+    };
+  }
+  const card = getThemedCardStyle(theme, { ...themeConfig, showCardContainers: true }, themeMetrics);
+  if (themeConfig.surfaceStyle === "frameless") {
+    return {
+      backgroundColor: theme.surfaceContainerLow,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: theme.outlineVariant,
+      borderRadius: Math.max(6, Math.round(themeMetrics.cardRadiusPx * 0.7)),
+      elevation: 0,
+      shadowOpacity: 0,
+    };
+  }
+  return {
+    ...card,
+    borderRadius: Math.max(0, Math.round(themeMetrics.cardRadiusPx * 0.85)),
+  };
+}
+
+/**
+ * Computes a trailing action icon / header icon button container style obeying Atlas presets
+ * and the user's showIconContainers toggle.
+ */
+export function getThemedActionCircleStyle(
+  theme: ThemeColors,
+  themeConfig: ThemeConfig,
+  themeMetrics: ThemeMetrics,
+  size = 30
+): ViewStyle {
+  const base: ViewStyle = {
+    width: size,
+    height: size,
+    alignItems: "center",
+    justifyContent: "center",
+  };
+  if (themeConfig.showIconContainers === false) {
+    return {
+      ...base,
+      backgroundColor: "transparent",
+      borderWidth: 0,
+      borderColor: "transparent",
+      borderRadius: 0,
+    };
+  }
+  const bw = Math.max(1, themeMetrics.borderWidthPx);
+  switch (themeConfig.surfaceStyle) {
+    case "braun-chassis":
+      return {
+        ...base,
+        borderRadius: 4,
+        backgroundColor: theme.surfaceContainerHigh,
+        borderWidth: 1,
+        borderBottomWidth: 2.5,
+        borderColor: theme.outline,
+      };
+    case "swiss-ledger":
+      return {
+        ...base,
+        borderRadius: 0,
+        backgroundColor: theme.isDark ? theme.bgCard : theme.surfaceContainerLowest,
+        borderWidth: 1.25,
+        borderColor: theme.textPrimary,
+      };
+    case "riso-overprint":
+      return {
+        ...base,
+        borderRadius: 0,
+        backgroundColor: theme.primaryContainer,
+        borderWidth: 1.5,
+        borderStyle: "dashed",
+        borderColor: theme.gold,
+      };
+    case "horology-bezel":
+      return {
+        ...base,
+        borderRadius: Math.round(size / 2),
+        backgroundColor: theme.surfaceContainerLowest,
+        borderWidth: 1.25,
+        borderColor: theme.gold,
+      };
+    case "avionics-panel":
+      return {
+        ...base,
+        borderRadius: 3,
+        backgroundColor: theme.isDark ? theme.surfaceContainerLowest : theme.surfaceContainerHigh,
+        borderWidth: 1.25,
+        borderColor: theme.gold,
+      };
+    case "ceramic-glaze":
+      return {
+        ...base,
+        borderRadius: Math.round(size / 2),
+        backgroundColor: theme.surfaceContainerLow,
+        borderWidth: 1,
+        borderBottomWidth: 2,
+        borderColor: hexToRgba(theme.outline, 0.7),
+      };
+    case "neo-brutal":
+      return {
+        ...base,
+        borderRadius: 3,
+        backgroundColor: theme.bgCard,
+        borderWidth: 1.5,
+        borderBottomWidth: 3,
+        borderRightWidth: 2.5,
+        borderColor: theme.textPrimary,
+      };
+    case "paper-ink":
+      return {
+        ...base,
+        borderRadius: 2,
+        backgroundColor: "transparent",
+        borderWidth: 1,
+        borderColor: hexToRgba(theme.textPrimary, 0.3),
+      };
+    case "frameless":
+      return {
+        ...base,
+        backgroundColor: "transparent",
+        borderWidth: 0,
+        borderColor: "transparent",
+        borderRadius: 0,
+      };
+    default:
+      return {
+        ...base,
+        borderRadius: Math.round(size / 2),
+        backgroundColor: theme.surfaceContainerHigh,
+        borderWidth: bw,
+        borderColor: theme.outlineVariant,
+      };
+  }
+}
+
+/**
+ * Computes a chip / tag / badge container style obeying Atlas presets, pillShape,
+ * and the user's showChipContainers toggle.
+ */
+export function getThemedChipStyle(
+  theme: ThemeColors,
+  themeConfig: ThemeConfig,
+  themeMetrics: ThemeMetrics,
+  active = false
+): { container: ViewStyle; textColor: string } {
+  if (themeConfig.showChipContainers === false) {
+    return {
+      container: {
+        backgroundColor: "transparent",
+        borderWidth: 0,
+        borderColor: "transparent",
+        borderBottomWidth: active ? 2 : 0,
+        borderBottomColor: active ? theme.gold : "transparent",
+        borderRadius: 0,
+        paddingHorizontal: 6,
+      },
+      textColor: active ? theme.gold : theme.textSecondary,
+    };
+  }
+  const onGold = getContrastInk(theme.gold);
+  const pillRadius =
+    themeConfig.pillShape === "square"
+      ? 0
+      : themeConfig.pillShape === "sharp"
+      ? 4
+      : themeConfig.pillShape === "subtle"
+      ? 8
+      : themeConfig.pillShape === "rounded"
+      ? 12
+      : themeConfig.pillShape === "soft"
+      ? 18
+      : 999;
+
+  switch (themeConfig.surfaceStyle) {
+    case "braun-chassis":
+      return {
+        container: {
+          borderRadius: 3,
+          borderWidth: 1,
+          borderBottomWidth: active ? 1.5 : 3,
+          borderColor: active ? theme.gold : theme.outline,
+          backgroundColor: active ? theme.primaryContainer : theme.surfaceContainerHigh,
+        },
+        textColor: active ? theme.onPrimaryContainer : theme.textPrimary,
+      };
+    case "swiss-ledger":
+      return {
+        container: {
+          borderRadius: 0,
+          borderWidth: 1.5,
+          borderColor: theme.textPrimary,
+          backgroundColor: active ? theme.textPrimary : "transparent",
+        },
+        textColor: active ? theme.bgPrimary : theme.textPrimary,
+      };
+    case "riso-overprint":
+      return {
+        container: {
+          borderRadius: 0,
+          borderWidth: 1.5,
+          borderStyle: "dashed",
+          borderColor: active ? theme.gold : theme.outline,
+          backgroundColor: active ? theme.primaryContainer : theme.bgCard,
+        },
+        textColor: active ? theme.onPrimaryContainer : theme.textPrimary,
+      };
+    case "horology-bezel":
+      return {
+        container: {
+          borderRadius: Math.min(4, pillRadius),
+          borderWidth: 1,
+          borderColor: active ? theme.gold : hexToRgba(theme.outline, 0.7),
+          backgroundColor: active ? theme.primaryContainer : theme.surfaceContainerLowest,
+        },
+        textColor: active ? theme.onPrimaryContainer : theme.textSecondary,
+      };
+    case "avionics-panel":
+      return {
+        container: {
+          borderRadius: 3,
+          borderWidth: 1.25,
+          borderColor: active ? theme.gold : theme.outline,
+          backgroundColor: active ? theme.gold : theme.surfaceContainerLowest,
+        },
+        textColor: active ? onGold : theme.textSecondary,
+      };
+    case "neo-brutal":
+      return {
+        container: {
+          borderRadius: Math.min(4, pillRadius),
+          borderWidth: 1.5,
+          borderBottomWidth: 3,
+          borderRightWidth: 2,
+          borderColor: theme.textPrimary,
+          backgroundColor: active ? theme.gold : theme.bgCard,
+        },
+        textColor: active ? onGold : theme.textPrimary,
+      };
+    case "paper-ink":
+      return {
+        container: {
+          borderRadius: 2,
+          borderWidth: 1,
+          borderColor: active ? theme.gold : hexToRgba(theme.textPrimary, 0.25),
+          backgroundColor: active ? theme.primaryContainer : "transparent",
+        },
+        textColor: active ? theme.onPrimaryContainer : theme.textSecondary,
+      };
+    default:
+      return {
+        container: {
+          borderRadius: pillRadius,
+          borderWidth: Math.max(1, themeMetrics.borderWidthPx),
+          borderColor: active ? theme.gold : theme.outlineVariant,
+          backgroundColor: active ? theme.primaryContainer : theme.surfaceContainer,
+        },
+        textColor: active ? theme.onPrimaryContainer : theme.textSecondary,
+      };
+  }
 }
 
 export function getThemedInputStyle(
@@ -1614,11 +2035,14 @@ export const ThemedDivider = React.memo(function ThemedDivider({
   const themeConfig = configOverride ?? ctx.themeConfig;
   const mode = themeConfig.dividerStyle || "hairline";
   if (mode === "none") return null;
-  if (mode === "dashed-soft") {
-    return <View style={[{ width: "100%", borderBottomWidth: 1, borderStyle: "dashed", borderColor: theme.outlineVariant, marginVertical: 8, opacity: 0.7 }, style]} />;
+  if (mode === "dashed-soft" || themeConfig.surfaceStyle === "riso-overprint") {
+    return <View style={[{ width: "100%", borderBottomWidth: 1, borderStyle: "dashed", borderColor: themeConfig.surfaceStyle === "riso-overprint" ? theme.gold : theme.outlineVariant, marginVertical: 8, opacity: 0.78 }, style]} />;
   }
-  if (mode === "accent-fade") {
-    return <View style={[{ width: "100%", height: 1.5, backgroundColor: hexToRgba(theme.gold, 0.38), borderRadius: 999, marginVertical: 8 }, style]} />;
+  if (mode === "accent-fade" || themeConfig.surfaceStyle === "horology-bezel" || themeConfig.surfaceStyle === "avionics-panel") {
+    return <View style={[{ width: "100%", height: 1.5, backgroundColor: hexToRgba(theme.gold, 0.45), borderRadius: 999, marginVertical: 8 }, style]} />;
+  }
+  if (themeConfig.surfaceStyle === "swiss-ledger" || themeConfig.surfaceStyle === "neo-brutal") {
+    return <View style={[{ width: "100%", height: 1.5, backgroundColor: theme.textPrimary, marginVertical: 8, opacity: 0.7 }, style]} />;
   }
   return <View style={[{ width: "100%", height: StyleSheet.hairlineWidth, backgroundColor: theme.outlineVariant, marginVertical: 8 }, style]} />;
 });
@@ -1645,14 +2069,21 @@ export const ThemedProgressBar = React.memo(function ThemedProgressBar({
   const themeConfig = configOverride ?? ctx.themeConfig;
   const pct = Math.max(0, Math.min(1, Number.isFinite(progress) ? progress : 0));
   const fill = color || theme.gold;
-  const barStyle = themeConfig.progressBarStyle || "rounded";
+  const barStyle =
+    themeConfig.progressBarStyle === "rounded" &&
+    (themeConfig.surfaceStyle === "braun-chassis" || themeConfig.surfaceStyle === "avionics-panel")
+      ? "segmented"
+      : themeConfig.progressBarStyle === "rounded" &&
+        (themeConfig.surfaceStyle === "swiss-ledger" || themeConfig.surfaceStyle === "neo-brutal" || themeConfig.surfaceStyle === "riso-overprint" || themeConfig.surfaceStyle === "paper-ink")
+      ? "sharp"
+      : themeConfig.progressBarStyle || "rounded";
   const barH = height ?? (barStyle === "thin-line" ? 3 : barStyle === "segmented" ? 7 : 6);
   if (barStyle === "segmented") {
     const filledCount = Math.round(pct * SEGMENTS.length);
     return (
       <View style={[{ flexDirection: "row", gap: 3, width: "100%", height: barH }, style]}>
         {SEGMENTS.map((idx) => (
-          <View key={`seg-${idx}`} style={{ flex: 1, height: "100%", borderRadius: 2, backgroundColor: idx < filledCount ? fill : theme.surfaceContainerHighest }} />
+          <View key={`seg-${idx}`} style={{ flex: 1, height: "100%", borderRadius: themeConfig.surfaceStyle === "braun-chassis" || themeConfig.surfaceStyle === "avionics-panel" ? 1 : 2, backgroundColor: idx < filledCount ? fill : theme.surfaceContainerHighest }} />
         ))}
       </View>
     );
@@ -1731,7 +2162,20 @@ export const AndroidTopAppBar = React.memo(function AndroidTopAppBar({
   const showGear = showThemeToggle && showSettingsButton;
   const isCentered = themeConfig.headerAlignment === "center";
 
-  const barKey = `${theme.surfaceContainerLow}-${theme.primaryContainer}-${themeConfig.appBarStyle}-${themeConfig.headerAlignment}-${themeConfig.appBarSize}-${themeConfig.iconBadgeStyle}-${themeConfig.iconPack}-${iconScale}-${themeConfig.showOfflinePill !== false ? "1" : "0"}`;
+  const barKey = `${theme.surfaceContainerLow}-${theme.primaryContainer}-${themeConfig.appBarStyle}-${themeConfig.surfaceStyle}-${themeConfig.headerAlignment}-${themeConfig.appBarSize}-${themeConfig.iconBadgeStyle}-${themeConfig.iconPack}-${iconScale}-${themeConfig.showOfflinePill !== false ? "1" : "0"}-${themeConfig.showIconContainers !== false ? "1" : "0"}`;
+  const actionBtnStyle = getThemedActionCircleStyle(theme, themeConfig, themeMetrics, barBtnSize);
+  const backIconName =
+    themeConfig.iconPack === "sharp"
+      ? "arrow-back-sharp"
+      : themeConfig.iconPack === "outline"
+      ? "arrow-back-outline"
+      : "arrow-back";
+  const settingsIconName =
+    themeConfig.iconPack === "sharp"
+      ? "settings-sharp"
+      : themeConfig.iconPack === "filled"
+      ? "settings"
+      : "settings-outline";
 
   return (
     <View
@@ -1799,18 +2243,8 @@ export const AndroidTopAppBar = React.memo(function AndroidTopAppBar({
             style={pressableStyle()}
             hitSlop={8}
           >
-            <View
-              style={[
-                appBarStyles.iconBtn,
-                {
-                  width: barBtnSize,
-                  height: barBtnSize,
-                  borderRadius: Math.round(barBtnSize / 2),
-                  backgroundColor: theme.surfaceContainerHigh,
-                },
-              ]}
-            >
-              <Ionicons name="arrow-back" size={barIconSize} color={theme.textPrimary} />
+            <View style={[appBarStyles.iconBtn, actionBtnStyle]}>
+              <Ionicons name={backIconName as any} size={barIconSize} color={theme.textPrimary} />
             </View>
           </Pressable>
         ) : isCentered && (showGear || rightAction) ? (
@@ -1884,21 +2318,9 @@ export const AndroidTopAppBar = React.memo(function AndroidTopAppBar({
             style={pressableStyle()}
             hitSlop={8}
           >
-            <View
-              style={[
-                appBarStyles.iconBtn,
-                {
-                  width: barBtnSize,
-                  height: barBtnSize,
-                  borderRadius: Math.round(barBtnSize / 2),
-                  backgroundColor: theme.surfaceContainerHigh,
-                  borderColor: theme.outlineVariant,
-                  borderWidth: 1,
-                },
-              ]}
-            >
+            <View style={[appBarStyles.iconBtn, actionBtnStyle]}>
               <Ionicons
-                name="settings-outline"
+                name={settingsIconName as any}
                 size={barIconSize}
                 color={theme.gold}
               />

@@ -260,6 +260,11 @@ export interface ThemeConfig {
   showHomeGreeting: boolean;
   showDailyWidgets: boolean;
   showOfflinePill: boolean;
+  showCardContainers: boolean;
+  showNestedContainers: boolean;
+  showStatContainers: boolean;
+  showIconContainers: boolean;
+  showChipContainers: boolean;
 }
 
 export interface ThemeColorsShape {
@@ -413,6 +418,11 @@ export const DEFAULT_THEME_CONFIG: ThemeConfig = {
   showHomeGreeting: true,
   showDailyWidgets: true,
   showOfflinePill: true,
+  showCardContainers: true,
+  showNestedContainers: true,
+  showStatContainers: true,
+  showIconContainers: true,
+  showChipContainers: true,
 };
 
 export interface AppLookProfile {
@@ -461,6 +471,11 @@ export const APP_LOOK_PROFILES: AppLookProfile[] = [
       appBarSize: DEFAULT_THEME_CONFIG.appBarSize,
       iconScale: DEFAULT_THEME_CONFIG.iconScale,
       stripeThickness: DEFAULT_THEME_CONFIG.stripeThickness,
+      showCardContainers: true,
+      showNestedContainers: true,
+      showStatContainers: true,
+      showIconContainers: true,
+      showChipContainers: true,
       customColors: {},
     },
   },
@@ -841,6 +856,11 @@ export const APP_LOOK_PROFILES: AppLookProfile[] = [
       cardShadowIntensity: "none",
       density: "compact",
       homeLayout: "minimal-rows",
+      showCardContainers: true,
+      showNestedContainers: false,
+      showStatContainers: true,
+      showIconContainers: false,
+      showChipContainers: true,
     },
   },
   {
@@ -870,6 +890,11 @@ export const APP_LOOK_PROFILES: AppLookProfile[] = [
       cardShadowIntensity: "none",
       density: "relaxed",
       homeLayout: "editorial-cards",
+      showCardContainers: true,
+      showNestedContainers: false,
+      showStatContainers: false,
+      showIconContainers: false,
+      showChipContainers: false,
     },
   },
   {
@@ -986,6 +1011,11 @@ export const APP_LOOK_PROFILES: AppLookProfile[] = [
       cardShadowIntensity: "none",
       density: "relaxed",
       homeLayout: "editorial-cards",
+      showCardContainers: true,
+      showNestedContainers: false,
+      showStatContainers: true,
+      showIconContainers: false,
+      showChipContainers: true,
     },
   },
   {
@@ -1075,6 +1105,86 @@ export const APP_LOOK_PROFILES: AppLookProfile[] = [
       homeLayout: "large-tiles",
     },
   },
+  {
+    id: "pure-containerless",
+    name: "Pure Open Paper",
+    tagline: "Zero boxes, bare glyphs, open KPIs & clean typographic flow",
+    badge: "UNBOXED",
+    icon: "layers-outline",
+    swatches: ["#FAF7F2", "#F2ECE4", "#1A1815", "#006B3F"],
+    config: {
+      presetId: "naivasha-mist",
+      mode: "light",
+      surfaceStyle: "frameless",
+      cardAccentStyle: "none",
+      buttonStyle: "unboxed-text",
+      inputStyle: "unboxed",
+      tabBarStyle: "minimal",
+      appBarStyle: "borderless",
+      pillBarLayout: "minimal-text",
+      menuIndicatorStyle: "underline",
+      fontPair: "classic-sans",
+      cardRadius: "square",
+      buttonRadius: "subtle",
+      borderWidth: "none",
+      iconBadgeStyle: "bare-glyph",
+      iconPack: "outline",
+      horizontalScrollbarStyle: "hidden",
+      numericStyle: "default",
+      headingTransform: "none",
+      cardShadowIntensity: "none",
+      dividerStyle: "hairline",
+      sectionHeaderStyle: "ruled-line",
+      density: "spacious",
+      homeLayout: "minimal-rows",
+      showCardContainers: false,
+      showNestedContainers: false,
+      showStatContainers: false,
+      showIconContainers: false,
+      showChipContainers: false,
+      customColors: {},
+    },
+  },
+  {
+    id: "atlas-open-editorial",
+    name: "Open Broadsheet",
+    tagline: "Containerless E-Ink editorial · Hairline rules & bare icons",
+    badge: "UNBOXED",
+    icon: "book-outline",
+    swatches: ["#F4F1EA", "#EBE6DA", "#1B1917", "#8C4A27"],
+    config: {
+      presetId: "eink-newsprint",
+      mode: "light",
+      surfaceStyle: "frameless",
+      cardAccentStyle: "none",
+      buttonStyle: "editorial-link",
+      inputStyle: "underlined",
+      tabBarStyle: "minimal",
+      appBarStyle: "eink-runninghead",
+      pillBarLayout: "underline-tabs",
+      menuIndicatorStyle: "underline",
+      fontPair: "editorial-serif",
+      cardRadius: "square",
+      buttonRadius: "square",
+      borderWidth: "hairline",
+      iconBadgeStyle: "bare-glyph",
+      iconPack: "outline",
+      horizontalScrollbarStyle: "subtle-bar",
+      numericStyle: "tabular-mono",
+      headingTransform: "none",
+      cardShadowIntensity: "none",
+      dividerStyle: "hairline",
+      sectionHeaderStyle: "ruled-line",
+      density: "relaxed",
+      homeLayout: "editorial-cards",
+      showCardContainers: false,
+      showNestedContainers: false,
+      showStatContainers: false,
+      showIconContainers: false,
+      showChipContainers: false,
+      customColors: {},
+    },
+  },
 ];
 
 export const PRESET_SIGNATURE_LOOKS: Record<string, Partial<ThemeConfig>> = {
@@ -1085,6 +1195,7 @@ export const PRESET_SIGNATURE_LOOKS: Record<string, Partial<ThemeConfig>> = {
     iconPack: "outline", cardAccentStyle: "none", appBarStyle: "standard", homeLayout: "classic",
     horizontalScrollbarStyle: "subtle-bar", readingTint: "none", headingTransform: "none",
     numericStyle: "default", density: "comfortable", cardShadowIntensity: "subtle", oledBlack: false,
+    showCardContainers: true, showNestedContainers: true, showStatContainers: true, showIconContainers: true, showChipContainers: true,
   },
   "amoled-pitch": {
     oledBlack: true, surfaceStyle: "inset-tray", fontPair: "mono-tech", cardRadius: "sharp", buttonRadius: "sharp",
@@ -1149,6 +1260,7 @@ export const PRESET_SIGNATURE_LOOKS: Record<string, Partial<ThemeConfig>> = {
     iconPack: "outline", cardAccentStyle: "none", appBarStyle: "borderless", homeLayout: "minimal-rows",
     horizontalScrollbarStyle: "hidden", readingTint: "none", headingTransform: "none",
     numericStyle: "default", density: "spacious", cardShadowIntensity: "none", oledBlack: false,
+    showCardContainers: false, showNestedContainers: false, showStatContainers: false, showIconContainers: false, showChipContainers: false,
   },
   "nairobi-linen": {
     surfaceStyle: "crisp", fontPair: "grotesk", cardRadius: "sharp", buttonRadius: "sharp",
@@ -1189,6 +1301,7 @@ export const PRESET_SIGNATURE_LOOKS: Record<string, Partial<ThemeConfig>> = {
     iconPack: "sharp", cardAccentStyle: "top-bar", appBarStyle: "swiss-masthead", homeLayout: "minimal-rows",
     horizontalScrollbarStyle: "accent-track", readingTint: "none", headingTransform: "uppercase",
     numericStyle: "tabular-mono", density: "compact", cardShadowIntensity: "none", oledBlack: false,
+    showCardContainers: true, showNestedContainers: false, showStatContainers: true, showIconContainers: false, showChipContainers: true,
   },
   "eink-newsprint": {
     surfaceStyle: "paper-ink", fontPair: "editorial-serif", cardRadius: "square", buttonRadius: "square",
@@ -1197,6 +1310,7 @@ export const PRESET_SIGNATURE_LOOKS: Record<string, Partial<ThemeConfig>> = {
     iconPack: "outline", cardAccentStyle: "double-rule", appBarStyle: "eink-runninghead", homeLayout: "editorial-cards",
     horizontalScrollbarStyle: "subtle-bar", readingTint: "warm-paper", headingTransform: "none",
     numericStyle: "default", density: "relaxed", cardShadowIntensity: "none", oledBlack: false,
+    showCardContainers: true, showNestedContainers: false, showStatContainers: false, showIconContainers: false, showChipContainers: false,
   },
   "teenage-engineering": {
     surfaceStyle: "braun-chassis", fontPair: "mono-tech", cardRadius: "sharp", buttonRadius: "pill",
@@ -1229,6 +1343,7 @@ export const PRESET_SIGNATURE_LOOKS: Record<string, Partial<ThemeConfig>> = {
     iconPack: "outline", cardAccentStyle: "hanko-corner", appBarStyle: "eink-runninghead", homeLayout: "editorial-cards",
     horizontalScrollbarStyle: "subtle-bar", readingTint: "warm-paper", headingTransform: "none",
     numericStyle: "default", density: "relaxed", cardShadowIntensity: "none", oledBlack: false,
+    showCardContainers: true, showNestedContainers: false, showStatContainers: true, showIconContainers: false, showChipContainers: true,
   },
   "architectural-brutalism": {
     surfaceStyle: "neo-brutal", fontPair: "condensed", cardRadius: "square", buttonRadius: "square",
@@ -3880,6 +3995,11 @@ export function parseThemeConfigJson(raw: string): ThemeConfig | null {
   merged.showHomeGreeting = typeof obj.showHomeGreeting === "boolean" ? obj.showHomeGreeting : DEFAULT_THEME_CONFIG.showHomeGreeting;
   merged.showDailyWidgets = typeof obj.showDailyWidgets === "boolean" ? obj.showDailyWidgets : DEFAULT_THEME_CONFIG.showDailyWidgets;
   merged.showOfflinePill = typeof obj.showOfflinePill === "boolean" ? obj.showOfflinePill : DEFAULT_THEME_CONFIG.showOfflinePill;
+  merged.showCardContainers = typeof obj.showCardContainers === "boolean" ? obj.showCardContainers : DEFAULT_THEME_CONFIG.showCardContainers;
+  merged.showNestedContainers = typeof obj.showNestedContainers === "boolean" ? obj.showNestedContainers : DEFAULT_THEME_CONFIG.showNestedContainers;
+  merged.showStatContainers = typeof obj.showStatContainers === "boolean" ? obj.showStatContainers : DEFAULT_THEME_CONFIG.showStatContainers;
+  merged.showIconContainers = typeof obj.showIconContainers === "boolean" ? obj.showIconContainers : DEFAULT_THEME_CONFIG.showIconContainers;
+  merged.showChipContainers = typeof obj.showChipContainers === "boolean" ? obj.showChipContainers : DEFAULT_THEME_CONFIG.showChipContainers;
   return merged;
 }
 
@@ -3955,6 +4075,11 @@ const CHANGE_LABELS: Partial<Record<keyof ThemeConfig, string>> = {
   showHomeGreeting: "Greeting",
   showDailyWidgets: "Daily Widgets",
   showOfflinePill: "Offline Pill",
+  showCardContainers: "Card Boxes",
+  showNestedContainers: "Inner Boxes",
+  showStatContainers: "Stat Boxes",
+  showIconContainers: "Icon Frames",
+  showChipContainers: "Chip Boxes",
 };
 
 export function diffThemeConfig(config: ThemeConfig): ThemeChangeItem[] {

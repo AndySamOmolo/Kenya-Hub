@@ -441,6 +441,7 @@ export const ExpandablePillRow = React.memo(function ExpandablePillRow({
   let runningPillIdx = 0;
   let detectedActiveIdx = -1;
 
+  const hideChipContainers = themeConfig?.showChipContainers === false;
   const isUnderlineTabs = pillLayoutMode === "underline-tabs";
   const isSegmentedBar = pillLayoutMode === "segmented-bar";
   const isFloatingDock = pillLayoutMode === "floating-dock";
@@ -448,10 +449,10 @@ export const ExpandablePillRow = React.memo(function ExpandablePillRow({
   const isTwoColGrid = pillLayoutMode === "two-col-grid";
   const isThreeColTiles = pillLayoutMode === "three-col-tiles";
   const isVerticalList = pillLayoutMode === "vertical-list";
-  const isMinimalText = pillLayoutMode === "minimal-text";
-  const isBraunKeys = pillLayoutMode === "braun-keys";
-  const isSwissIndex = pillLayoutMode === "swiss-index";
-  const isManilaFolders = pillLayoutMode === "manila-folders";
+  const isMinimalText = pillLayoutMode === "minimal-text" || hideChipContainers;
+  const isBraunKeys = !hideChipContainers && pillLayoutMode === "braun-keys";
+  const isSwissIndex = !hideChipContainers && pillLayoutMode === "swiss-index";
+  const isManilaFolders = !hideChipContainers && pillLayoutMode === "manila-folders";
 
   const renderNormalizedChildren = (
     nodes: React.ReactNode,
@@ -509,7 +510,20 @@ export const ExpandablePillRow = React.memo(function ExpandablePillRow({
         const origOnLayout = props.onLayout;
 
         let modeOverride: ViewStyle | null = null;
-        if (isUnderlineTabs) {
+        if (hideChipContainers) {
+          modeOverride = {
+            backgroundColor: "transparent",
+            borderWidth: 0,
+            borderColor: "transparent",
+            borderRadius: 0,
+            borderBottomWidth: isActive ? 2 : 0,
+            borderBottomColor: isActive ? theme.gold : "transparent",
+            paddingVertical: isCustomPillSize ? pmPV : 5,
+            paddingHorizontal: isCustomPillSize ? Math.max(6, pmPH - 2) : 8,
+            minHeight: isCustomPillSize ? pmMinH : 28,
+            opacity: isActive ? 1 : 0.78,
+          };
+        } else if (isUnderlineTabs) {
           modeOverride = {
             backgroundColor: "transparent",
             borderWidth: 0,
@@ -1426,14 +1440,14 @@ export const ExpandablePillRow = React.memo(function ExpandablePillRow({
             borderBottomWidth: StyleSheet.hairlineWidth,
             borderBottomColor: theme.outlineVariant,
           },
-          isSegmentedBar && {
+          !hideChipContainers && isSegmentedBar && {
             backgroundColor: theme.surfaceContainerLow,
             borderRadius: hasCustomPillShape && customPillRadius !== undefined ? customPillRadius : 12,
             borderWidth: 1,
             borderColor: theme.outlineVariant,
             padding: 3,
           },
-          isFloatingDock && {
+          !hideChipContainers && isFloatingDock && {
             backgroundColor: theme.surfaceContainerHigh,
             borderRadius: hasCustomPillShape && customPillRadius !== undefined ? customPillRadius : 999,
             borderWidth: 1,

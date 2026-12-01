@@ -23,6 +23,41 @@ export const ADMOB_BANNER_UNIT_ID: string | undefined =
     ? sanitizeProdUnitId(process.env.EXPO_PUBLIC_ADMOB_BANNER_ANDROID)
     : sanitizeProdUnitId(process.env.EXPO_PUBLIC_ADMOB_BANNER_IOS);
 
+export type AdUnitFormat = "interstitial" | "native" | "rewarded" | "banner";
+
+export function resolveAdUnitId(
+  format: AdUnitFormat,
+  overrideUnitId?: string
+): string | undefined {
+  const gma = getMobileAdsModule();
+  if (USE_ADMOB_TEST_ADS) {
+    if (!gma) return undefined;
+    switch (format) {
+      case "interstitial":
+        return gma.TestIds.INTERSTITIAL;
+      case "native":
+        return gma.TestIds.NATIVE;
+      case "rewarded":
+        return gma.TestIds.REWARDED;
+      case "banner":
+        return gma.TestIds.ADAPTIVE_BANNER;
+    }
+  }
+  if (overrideUnitId !== undefined) {
+    return sanitizeProdUnitId(overrideUnitId);
+  }
+  switch (format) {
+    case "interstitial":
+      return sanitizeProdUnitId(ADMOB_INTERSTITIAL_UNIT_ID);
+    case "native":
+      return sanitizeProdUnitId(ADMOB_NATIVE_UNIT_ID);
+    case "rewarded":
+      return sanitizeProdUnitId(ADMOB_REWARDED_UNIT_ID);
+    case "banner":
+      return ADMOB_BANNER_UNIT_ID;
+  }
+}
+
 export interface MobileAdsState {
   sdkAvailable: boolean;
   initialized: boolean;
@@ -115,16 +150,29 @@ export async function initializeMobileAdsWithConsent(): Promise<MobileAdsState> 
           AdsConsentPrivacyOptionsRequirementStatus.REQUIRED;
       }
     } catch (error) {
-      if (__DEV__) {
-        console.warn("Ad consent is unavailable; ad requests remain disabled.", error);
+      try {
+        const cachedInfo = await AdsConsent.getConsentInfo();
+        canRequestAds = Boolean(cachedInfo?.canRequestAds);
+        privacyOptionsRequired =
+          cachedInfo?.privacyOptionsRequirementStatus ===
+          AdsConsentPrivacyOptionsRequirementStatus.REQUIRED;
+      } catch {
+        canRequestAds = false;
+        privacyOptionsRequired = false;
       }
-      canRequestAds = false;
-      privacyOptionsRequired = false;
+      if (__DEV__) {
+        console.warn("Ad consent update failed; using cached UMP state.", error);
+      }
     }
 
     let initialized = false;
     if (canRequestAds) {
       try {
+        await mobileAds().setRequestConfiguration({
+          maxAdContentRating: gma.MaxAdContentRating.PG,
+          tagForChildDirectedTreatment: false,
+          tagForUnderAgeOfConsent: false,
+        });
         await mobileAds().initialize();
         initialized = true;
       } catch (error) {

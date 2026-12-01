@@ -708,6 +708,11 @@ const DIFF_KEY_LABELS: Partial<Record<keyof ThemeConfig, string>> = {
   showHomeGreeting: "Home Greeting",
   showDailyWidgets: "Daily Widgets",
   showOfflinePill: "Offline Pill",
+  showCardContainers: "Card Boxes",
+  showNestedContainers: "Inner Boxes",
+  showStatContainers: "Stat Boxes",
+  showIconContainers: "Icon Frames",
+  showChipContainers: "Chip Boxes",
 };
 
 const HEX_REGEX = /^#[0-9A-Fa-f]{6}$/;
@@ -746,8 +751,13 @@ const STATIC_SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
   { id: "ctrl-line-height", label: "Line Height", section: "typography", keywords: "line height leading compact snug normal relaxed airy editorial spacing" },
   { id: "ctrl-letter-spacing", label: "Letter Spacing", section: "typography", keywords: "letter spacing tracking condensed tight normal open wide tracked kerning" },
   // Surfaces & Layout ("layout" section, also matches "surfaces")
-  { id: "ctrl-surface-style", label: "Surface Style", section: "layout", keywords: "surfaces surface style card elevated paper ink neo brutal swiss print inset tray tonal soft crisp outline high clarity seamless flat frameless unboxed" },
-  { id: "ctrl-unboxed-mode", label: "Unboxed / Frameless Mode", section: "layout", keywords: "unboxed frameless borderless bare text minimal strip clean no boxes surfaces" },
+  { id: "ctrl-surface-style", label: "Surface Style", section: "layout", keywords: "surfaces surface style card elevated paper ink neo brutal swiss print inset tray tonal soft crisp outline high clarity seamless flat frameless unboxed braun chassis swiss ledger riso overprint horology bezel avionics panel ceramic glaze atlas" },
+  { id: "ctrl-unboxed-mode", label: "Remove Containers / Unboxed Mode", section: "layout", keywords: "remove containers containerless unboxed frameless borderless bare text minimal strip clean no boxes surfaces" },
+  { id: "ctrl-card-containers", label: "Card Containers", section: "layout", keywords: "card containers remove box frameless outer card border background toggle" },
+  { id: "ctrl-nested-containers", label: "Nested Trays & Strips", section: "layout", keywords: "nested containers inner boxes metric strips trays remove container inside cards toggle" },
+  { id: "ctrl-stat-containers", label: "Stat & KPI Boxes", section: "layout", keywords: "stat kpi summary boxes remove container county stats numbers toggle" },
+  { id: "ctrl-icon-containers", label: "Icon & Arrow Frames", section: "layout", keywords: "icon arrow circles frames remove container trailing chevron badge bare glyph toggle" },
+  { id: "ctrl-chip-containers", label: "Chip & Pill Boxes", section: "layout", keywords: "chip pill boxes filter sort tabs remove container bare text toggle" },
   { id: "ctrl-card-radius", label: "Card Corner Radius", section: "layout", keywords: "card corner radius square sharp subtle rounded soft pill surfaces" },
   { id: "ctrl-button-radius", label: "Button Radius", section: "layout", keywords: "button radius shape square sharp subtle rounded soft pill" },
   { id: "ctrl-border-width", label: "Border Thickness", section: "layout", keywords: "border thickness width none hairline thin medium thick bold outline surfaces" },
@@ -1422,7 +1432,7 @@ export function ThemeSettingsView() {
               onPressOut={() => setPeekingDefault(false)}
               accessibilityRole="button"
               accessibilityLabel="Hold to peek default theme"
-              hitSlop={4}
+              hitSlop={6}
               style={[
                 styles.peekBtn,
                 {
@@ -1468,6 +1478,7 @@ export function ThemeSettingsView() {
                       doHaptic();
                       setPreviewMode(opt.value);
                     }}
+                    hitSlop={6}
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
                     accessibilityLabel={`Preview ${localizeOptionLabel(opt.value, opt.label, appLang)}`}
@@ -1494,7 +1505,6 @@ export function ThemeSettingsView() {
         {/* Preview Stage (Mini-App or Card; hidden when previewMode === "hide") */}
         {previewMode === "mini-app" && (
           <MiniAppLivePreview
-            key={`mini-preview-${themeConfigVersion}`}
             previewTheme={previewTheme}
             previewConfig={previewConfig}
             previewMetrics={previewMetrics}
@@ -1509,7 +1519,6 @@ export function ThemeSettingsView() {
 
         {previewMode === "card" && (
           <CardCompactPreview
-            key={`card-preview-${themeConfigVersion}`}
             previewTheme={previewTheme}
             previewConfig={previewConfig}
             previewMetrics={previewMetrics}
@@ -1627,10 +1636,9 @@ export function ThemeSettingsView() {
         />
       </View>
 
-      {/* Main Scrollable Settings Controls (key forces re-render on theme config change) */}
+      {/* Main Scrollable Settings Controls (keep mounted so scroll position is preserved on setting changes) */}
       <ScrollView
         ref={settingsScrollRef}
-        key={`settings-scroll-${themeConfigVersion}`}
         style={[styles.scroll, { backgroundColor: theme.bgPrimary }]}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={
@@ -1772,6 +1780,7 @@ export function ThemeSettingsView() {
                   <Pressable
                     key={pill.key}
                     onPress={() => handleFilterSelect(pill.key)}
+                    hitSlop={6}
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
                     android_ripple={androidRipple(theme.rippleColor)}
@@ -1816,6 +1825,7 @@ export function ThemeSettingsView() {
                 const pick = otherPresets[Math.floor(Math.random() * otherPresets.length)] || THEME_PRESETS[0];
                 applyThemePreset(pick.id, pick.recommendedMode, true);
               }}
+              hitSlop={6}
               accessibilityRole="button"
               accessibilityLabel="Surprise Me with a Random Theme"
               android_ripple={androidRipple(theme.rippleColor)}
@@ -1839,6 +1849,7 @@ export function ThemeSettingsView() {
 
             <Pressable
               onPress={handleToggleExpandAll}
+              hitSlop={6}
               accessibilityRole="button"
               accessibilityLabel={
                 allExpanded ? "Collapse All Sections" : "Expand All Sections"
@@ -2672,6 +2683,192 @@ export function ThemeSettingsView() {
             >
               {isExpanded("layout") && (
                 <>
+              {/* Containers & Framing — Remove or customize visual containers across all UI elements */}
+              <View style={styles.optionGroup}>
+                <Text style={[styles.optionGroupTitle, { color: theme.textPrimary }]}>
+                  Containers &amp; Framing
+                </Text>
+                <Text style={[styles.optionGroupDesc, { color: theme.textSecondary }]}>
+                  Remove boxes from cards, nested trays, KPI stats, icon circles, or filter chips
+                </Text>
+                <View style={styles.stripDownPresetRow}>
+                  {[
+                    {
+                      id: "full",
+                      label: "Full Boxes",
+                      icon: "albums-outline" as const,
+                      active:
+                        themeConfig?.showCardContainers !== false &&
+                        themeConfig?.showNestedContainers !== false &&
+                        themeConfig?.showStatContainers !== false &&
+                        themeConfig?.showIconContainers !== false &&
+                        themeConfig?.showChipContainers !== false &&
+                        themeConfig?.surfaceStyle !== "frameless",
+                      onPress: () =>
+                        updateThemeConfig({
+                          showCardContainers: true,
+                          showNestedContainers: true,
+                          showStatContainers: true,
+                          showIconContainers: true,
+                          showChipContainers: true,
+                          ...(themeConfig?.surfaceStyle === "frameless"
+                            ? { surfaceStyle: "elevated" as SurfaceStyle }
+                            : {}),
+                          ...(themeConfig?.inputStyle === "unboxed"
+                            ? { inputStyle: "outlined" as InputStylePreset }
+                            : {}),
+                          ...(themeConfig?.buttonStyle === "unboxed-text"
+                            ? { buttonStyle: "filled" as ButtonStylePreset }
+                            : {}),
+                          ...(themeConfig?.iconBadgeStyle === "bare-glyph"
+                            ? { iconBadgeStyle: "soft-circle" as IconBadgeStyle }
+                            : {}),
+                        }),
+                    },
+                    {
+                      id: "minimal",
+                      label: "Light Chrome",
+                      icon: "remove-circle-outline" as const,
+                      active:
+                        themeConfig?.showCardContainers !== false &&
+                        themeConfig?.showNestedContainers === false &&
+                        themeConfig?.showIconContainers === false,
+                      onPress: () =>
+                        updateThemeConfig({
+                          showCardContainers: true,
+                          showNestedContainers: false,
+                          showStatContainers: false,
+                          showIconContainers: false,
+                          showChipContainers: true,
+                          ...(themeConfig?.surfaceStyle === "frameless"
+                            ? { surfaceStyle: "paper-ink" as SurfaceStyle }
+                            : {}),
+                        }),
+                    },
+                    {
+                      id: "none",
+                      label: "No Containers",
+                      icon: "layers-outline" as const,
+                      active:
+                        themeConfig?.showCardContainers === false &&
+                        themeConfig?.showNestedContainers === false &&
+                        themeConfig?.showStatContainers === false &&
+                        themeConfig?.showIconContainers === false &&
+                        themeConfig?.showChipContainers === false,
+                      onPress: () =>
+                        updateThemeConfig({
+                          surfaceStyle: "frameless",
+                          inputStyle: "unboxed",
+                          buttonStyle: "unboxed-text",
+                          iconBadgeStyle: "bare-glyph",
+                          pillBarLayout: "minimal-text",
+                          showCardContainers: false,
+                          showNestedContainers: false,
+                          showStatContainers: false,
+                          showIconContainers: false,
+                          showChipContainers: false,
+                        }),
+                    },
+                  ].map((modeOpt) => (
+                    <Pressable
+                      key={modeOpt.id}
+                      onPress={() => {
+                        doHaptic();
+                        modeOpt.onPress();
+                      }}
+                      hitSlop={4}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: modeOpt.active }}
+                      android_ripple={androidRipple(theme.rippleColor)}
+                      style={pressableStyle(styles.stripDownPresetPressable)}
+                    >
+                      <View
+                        style={[
+                          styles.stripDownPresetInner,
+                          {
+                            backgroundColor: modeOpt.active
+                              ? theme.gold
+                              : theme.surfaceContainerLow,
+                            borderColor: modeOpt.active
+                              ? theme.gold
+                              : theme.outlineVariant,
+                          },
+                        ]}
+                      >
+                        <Ionicons
+                          name={modeOpt.icon}
+                          size={12}
+                          color={modeOpt.active ? onGoldInk : theme.textSecondary}
+                        />
+                        <Text
+                          style={[
+                            styles.stripDownPresetText,
+                            { color: modeOpt.active ? onGoldInk : theme.textPrimary },
+                          ]}
+                          numberOfLines={1}
+                        >
+                          {modeOpt.label}
+                        </Text>
+                      </View>
+                    </Pressable>
+                  ))}
+                </View>
+
+                <ToggleRow
+                  label="Card Containers"
+                  description="Show outer card boxes and borders on list items and panels"
+                  value={
+                    themeConfig?.showCardContainers !== false &&
+                    themeConfig?.surfaceStyle !== "frameless"
+                  }
+                  onValueChange={(val) =>
+                    updateThemeConfig({
+                      showCardContainers: val,
+                      ...(val && themeConfig?.surfaceStyle === "frameless"
+                        ? { surfaceStyle: "elevated" as SurfaceStyle }
+                        : {}),
+                    })
+                  }
+                  theme={theme}
+                />
+
+                <ToggleRow
+                  label="Nested Trays & Strips"
+                  description="Show inner containers inside cards such as metric strips and callouts"
+                  value={themeConfig?.showNestedContainers !== false}
+                  configKey="showNestedContainers"
+                  onConfigChange={handleConfigFieldChange}
+                  theme={theme}
+                />
+
+                <ToggleRow
+                  label="Stat & KPI Boxes"
+                  description="Show enclosing containers around KPI summary tiles"
+                  value={themeConfig?.showStatContainers !== false}
+                  configKey="showStatContainers"
+                  onConfigChange={handleConfigFieldChange}
+                  theme={theme}
+                />
+
+                <ToggleRow
+                  label="Icon & Arrow Frames"
+                  description="Show circles and boxes around icon badges, chevrons, and top bar icons"
+                  value={themeConfig?.showIconContainers !== false}
+                  configKey="showIconContainers"
+                  onConfigChange={handleConfigFieldChange}
+                  theme={theme}
+                />
+
+                <ToggleRow
+                  label="Chip & Pill Boxes"
+                  description="Show pill containers around filter tabs, sort chips, and tags"
+                  value={themeConfig?.showChipContainers !== false}
+                  configKey="showChipContainers"
+                  onConfigChange={handleConfigFieldChange}
+                  theme={theme}
+                />
+              </View>
+
               <OptionPillGroup
                 label="Surface Style"
                 options={SURFACE_STYLE_OPTIONS}
@@ -3007,6 +3204,11 @@ export function ThemeSettingsView() {
                         showCategoryBadges: false,
                         showTrailingArrows: false,
                         showOfflinePill: false,
+                        showCardContainers: false,
+                        showNestedContainers: false,
+                        showStatContainers: false,
+                        showIconContainers: false,
+                        showChipContainers: false,
                       });
                     }}
                     accessibilityRole="button"
@@ -3052,6 +3254,14 @@ export function ThemeSettingsView() {
                         showHomeGreeting: true,
                         showDailyWidgets: true,
                         showOfflinePill: true,
+                        showCardContainers: true,
+                        showNestedContainers: true,
+                        showStatContainers: true,
+                        showIconContainers: true,
+                        showChipContainers: true,
+                        ...(themeConfig?.surfaceStyle === "frameless"
+                          ? { surfaceStyle: "elevated" as SurfaceStyle }
+                          : {}),
                         ...(themeConfig?.iconBadgeStyle === "hidden"
                           ? { iconBadgeStyle: "soft-circle" as IconBadgeStyle }
                           : {}),
@@ -3872,7 +4082,9 @@ const MiniAppLivePreview = React.memo(function MiniAppLivePreview({
   const showCardDescriptions = previewConfig.showCardDescriptions !== false;
   const showCategoryBadges = previewConfig.showCategoryBadges !== false;
   const showTrailingArrows = previewConfig.showTrailingArrows !== false;
-  const isFramelessSurface = previewConfig.surfaceStyle === "frameless";
+  const isFramelessSurface =
+    previewConfig.surfaceStyle === "frameless" ||
+    previewConfig.showCardContainers === false;
   const isUnboxedInput = previewConfig.inputStyle === "unboxed";
   const isUnboxedBtn = previewConfig.buttonStyle === "unboxed-text";
   const miniBtnPV = Math.max(
@@ -3893,7 +4105,9 @@ const MiniAppLivePreview = React.memo(function MiniAppLivePreview({
   const renderPillItem = (label: string, idx: number, extraStyle?: object) => {
     const selected = activePill === idx;
     const isUnderline = previewConfig.pillBarLayout === "underline-tabs";
-    const isMinimal = previewConfig.pillBarLayout === "minimal-text";
+    const isMinimal =
+      previewConfig.pillBarLayout === "minimal-text" ||
+      previewConfig.showChipContainers === false;
     const isSidebar = previewConfig.pillBarLayout === "sidebar-chips";
     const isIndexTabs = previewConfig.pillBarLayout === "index-tabs";
     return (
@@ -5198,7 +5412,9 @@ const CardCompactPreview = React.memo(function CardCompactPreview({
     }),
     [previewTheme, previewConfig, previewMetrics]
   );
-  const isFramelessSurface = previewConfig.surfaceStyle === "frameless";
+  const isFramelessSurface =
+    previewConfig.surfaceStyle === "frameless" ||
+    previewConfig.showCardContainers === false;
   const isUnboxedBtn = previewConfig.buttonStyle === "unboxed-text";
   const showCardDescriptions = previewConfig.showCardDescriptions !== false;
   const showCategoryBadges = previewConfig.showCategoryBadges !== false;
@@ -5680,19 +5896,19 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   peekBtn: {
-    minHeight: 44,
+    minHeight: 28,
     justifyContent: "center",
     flexDirection: "row",
     alignItems: "center",
-    gap: 3,
-    paddingHorizontal: 7,
+    gap: 4,
+    paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 999,
     borderWidth: 1,
   },
   peekBtnText: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 10,
+    fontSize: 10.5,
     includeFontPadding: false,
   },
   previewModeSwitch: {
@@ -5704,10 +5920,11 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   previewModeBtn: {
-    minHeight: 44,
+    minHeight: 26,
     justifyContent: "center",
+    alignItems: "center",
     paddingHorizontal: 9,
-    paddingVertical: 6,
+    paddingVertical: 4,
     borderRadius: 999,
   },
   previewModeText: {
@@ -5856,7 +6073,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   searchInputContainer: {
-    minHeight: 48,
+    minHeight: 38,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
@@ -5948,8 +6165,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 5,
-    minHeight: 44,
-    paddingVertical: 7,
+    minHeight: 34,
+    paddingVertical: 6,
     borderRadius: 8,
   },
   segmentedLabel: {
@@ -5981,9 +6198,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    minHeight: 44,
+    minHeight: 30,
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 5,
     borderRadius: 999,
     borderWidth: 1,
   },
@@ -5997,13 +6214,13 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   expandAllInner: {
-    minHeight: 44,
+    minHeight: 30,
     justifyContent: "center",
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
     paddingHorizontal: 9,
-    paddingVertical: 6,
+    paddingVertical: 5,
     borderRadius: 999,
     borderWidth: 1,
   },
@@ -6023,9 +6240,9 @@ const styles = StyleSheet.create({
   accordionHeaderRow: {
     flexDirection: "row",
     alignItems: "center",
-    minHeight: 48,
+    minHeight: 42,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 8,
     gap: 10,
   },
   accordionIconWrap: {

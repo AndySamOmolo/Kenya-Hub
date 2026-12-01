@@ -218,7 +218,10 @@ export const ThemedIconBadge = React.memo(function ThemedIconBadge({
   const clampedScale = Math.max(0.82, Math.min(1.25, rawScale));
   const size = Math.round(baseSize * clampedScale);
   const resolvedIconSize = Math.round((iconSize ?? Math.round(baseSize * 0.5)) * clampedScale);
-  const badgeStyle = normalizeBadgeStyle(activeConfig.iconBadgeStyle);
+  const badgeStyle =
+    !forceVisible && activeConfig.showIconContainers === false
+      ? "bare-glyph"
+      : normalizeBadgeStyle(activeConfig.iconBadgeStyle);
 
   const renderInnerContent = (glyphColor: string) => {
     if (label !== undefined && label !== "") {
