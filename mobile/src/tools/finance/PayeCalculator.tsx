@@ -1,7 +1,7 @@
 import { ExpandablePillRow } from "../../components/ExpandablePillRow";
 import React, { useState, useMemo } from "react";
 import { Text, View, Pressable } from "react-native";
-import { useDynamicStyles, pressableStyle, triggerHaptic } from "../../theme";
+import { useDynamicStyles, pressableStyle, triggerHaptic, getContrastInk } from "../../theme";
 import {
   KESInput,
   StatCard,
@@ -208,7 +208,7 @@ export function PayeCalculator() {
             style={{
               fontSize: 12,
               fontFamily: "Outfit_800ExtraBold",
-              color: !showAnnual ? theme.kenyaBlack : theme.textSecondary,
+              color: !showAnnual ? getContrastInk(theme.gold) : theme.textSecondary,
             }}
           >
             Monthly
@@ -230,7 +230,7 @@ export function PayeCalculator() {
             style={{
               fontSize: 12,
               fontFamily: "Outfit_800ExtraBold",
-              color: showAnnual ? theme.kenyaBlack : theme.textSecondary,
+              color: showAnnual ? getContrastInk(theme.gold) : theme.textSecondary,
             }}
           >
             Annual (12 Mos)

@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import type { ThemeColors } from "../../theme";
+import { getContrastInk, type ThemeColors } from "../../theme";
 import type { ThemeMetrics } from "../../lib/theme-engine";
 
 export const createStyles = (theme: ThemeColors, metrics?: ThemeMetrics) => {
@@ -426,7 +426,7 @@ export const createStyles = (theme: ThemeColors, metrics?: ThemeMetrics) => {
       fontSize: fs(12),
       fontFamily: "Outfit_800ExtraBold",
       fontWeight: "800",
-      color: "#1A1108",
+      color: getContrastInk(theme.gold),
     },
     quickPromptBox: {
       backgroundColor: theme.bgCard,
@@ -599,7 +599,7 @@ export const createStyles = (theme: ThemeColors, metrics?: ThemeMetrics) => {
       fontSize: fs(14),
       fontFamily: "Outfit_800ExtraBold",
       fontWeight: "800",
-      color: "#1A1108",
+      color: getContrastInk(theme.gold),
     },
     successBox: {
       alignItems: "center",

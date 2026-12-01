@@ -3086,40 +3086,178 @@ export function resolveThemeColors(
 
   resolved.surface = resolved.bgCard;
 
-  const textSurfaces = [
+  const baseTextSurfaces = [
     resolved.bgPrimary,
     resolved.bgSecondary,
     resolved.bgCard,
+    resolved.bgCardHover,
     resolved.bgElevated,
+    resolved.surfaceContainerLowest,
+    resolved.surfaceContainerLow,
     resolved.surfaceContainer,
     resolved.surfaceContainerHigh,
+    resolved.surfaceContainerHighest,
   ];
-  const ensureTextContrast = (foreground: string): string => {
-    if (textSurfaces.every((background) => getContrastRatio(foreground, background) >= 4.5)) {
+  const compositeOverlay = (overlay: string, background: string): string => {
+    const rgba = overlay.match(/^rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*(?:,\s*(\d+(?:\.\d+)?))?\s*\)$/i);
+    if (!rgba) {
+      const parsed = parseHexToRgb(overlay);
+      if (!parsed) return background;
+      const alpha = parsed.a ?? 1;
+      const base = parseHexToRgb(background);
+      if (!base) return overlay;
+      return rgbToHex(
+        parsed.r * alpha + base.r * (1 - alpha),
+        parsed.g * alpha + base.g * (1 - alpha),
+        parsed.b * alpha + base.b * (1 - alpha)
+      );
+    }
+
+    const base = parseHexToRgb(background);
+    if (!base) return background;
+    const alpha = rgba[4] === undefined ? 1 : Math.max(0, Math.min(1, Number(rgba[4])));
+    return rgbToHex(
+      Number(rgba[1]) * alpha + base.r * (1 - alpha),
+      Number(rgba[2]) * alpha + base.g * (1 - alpha),
+      Number(rgba[3]) * alpha + base.b * (1 - alpha)
+    );
+  };
+  const glassTextSurfaces = resolved.bgGlass
+    ? baseTextSurfaces.map((background) => compositeOverlay(resolved.bgGlass!, background))
+    : [];
+  const containerBackdrops = [...baseTextSurfaces, ...glassTextSurfaces];
+  const containerTextSurfaces = [resolved.primaryContainer, resolved.secondaryContainer].flatMap(
+    (container) => containerBackdrops.map((background) => compositeOverlay(container, background))
+  );
+  const textSurfaces = [...containerBackdrops, ...containerTextSurfaces];
+  const minimumContrast = (foreground: string, backgrounds: readonly string[]) =>
+    Math.min(...backgrounds.map((background) => getContrastRatio(foreground, background)));
+  const ensureTextContrast = (
+    foreground: string,
+    backgrounds: readonly string[] = textSurfaces
+  ): string => {
+    if (backgrounds.every((background) => getContrastRatio(foreground, background) >= 4.5)) {
       return foreground;
     }
 
-    const candidates = ["#1A1108", "#FFFFFF"];
-    return candidates.reduce((best, candidate) => {
-      const candidateContrast = Math.min(
-        ...textSurfaces.map((background) => getContrastRatio(candidate, background))
-      );
-      const bestContrast = Math.min(
-        ...textSurfaces.map((background) => getContrastRatio(best, background))
-      );
-      return candidateContrast > bestContrast ? candidate : best;
-    });
+    const candidates = ["#000000", "#FFFFFF"];
+    return candidates.reduce((best, candidate) =>
+      minimumContrast(candidate, backgrounds) > minimumContrast(best, backgrounds)
+        ? candidate
+        : best
+    );
+  };
+  const ensureColorContrast = (
+    foreground: string,
+    backgrounds: readonly string[],
+    minimum: number
+  ): string => {
+    const solidForeground = compositeColorOver(foreground, resolved.bgPrimary);
+    if (backgrounds.every((background) => getContrastRatio(solidForeground, background) >= minimum)) {
+      return solidForeground;
+    }
+
+    let bestColor = solidForeground;
+    let bestRatio = minimumContrast(solidForeground, backgrounds);
+    let closestPassingColor: string | null = null;
+    let closestPassingStep = Infinity;
+
+    for (const target of ["#000000", "#FFFFFF"]) {
+      let previousStep = 0;
+      for (let stepIndex = 1; stepIndex <= 20; stepIndex += 1) {
+        const step = stepIndex / 20;
+        const candidate = mixHex(solidForeground, target, step);
+        const candidateRatio = minimumContrast(candidate, backgrounds);
+        if (candidateRatio > bestRatio) {
+          bestColor = candidate;
+          bestRatio = candidateRatio;
+        }
+        if (candidateRatio >= minimum) {
+          let low = previousStep;
+          let high = step;
+          for (let refinement = 0; refinement < 6; refinement += 1) {
+            const middle = (low + high) / 2;
+            const middleColor = mixHex(solidForeground, target, middle);
+            if (minimumContrast(middleColor, backgrounds) >= minimum) {
+              high = middle;
+            } else {
+              low = middle;
+            }
+          }
+          const passingColor = mixHex(solidForeground, target, high);
+          if (high < closestPassingStep) {
+            closestPassingColor = passingColor;
+            closestPassingStep = high;
+          }
+          break;
+        }
+        previousStep = step;
+      }
+    }
+
+    return closestPassingColor ?? bestColor;
   };
 
+  const primaryContainerSurfaces = containerBackdrops.map((background) =>
+    compositeOverlay(resolved.primaryContainer, background)
+  );
+  const secondaryContainerSurfaces = containerBackdrops.map((background) =>
+    compositeOverlay(resolved.secondaryContainer, background)
+  );
+  resolved.onPrimaryContainer = ensureTextContrast(
+    resolved.onPrimaryContainer,
+    primaryContainerSurfaces
+  );
+  resolved.onSecondaryContainer = ensureTextContrast(
+    resolved.onSecondaryContainer,
+    secondaryContainerSurfaces
+  );
   resolved.textPrimary = ensureTextContrast(resolved.textPrimary);
   resolved.text = resolved.textPrimary;
   resolved.textSecondary = ensureTextContrast(resolved.textSecondary);
   resolved.textMuted = ensureTextContrast(resolved.textMuted);
+
+  for (const token of [
+    "gold",
+    "goldLight",
+    "kenyaRed",
+    "kenyaRedLight",
+    "kenyaGreen",
+    "kenyaGreenLight",
+    "sky",
+    "skyLight",
+    "earth",
+    "earthLight",
+    "warningAmber",
+    "lockedText",
+    "lockedBadgeText",
+  ] as const) {
+    resolved[token] = ensureColorContrast(resolved[token], textSurfaces, 4.5);
+  }
+
+  for (const token of [
+    "border",
+    "borderLight",
+    "borderAccent",
+    "outline",
+    "outlineVariant",
+  ] as const) {
+    const solidColor = isValidHexColor(resolved[token])
+      ? resolved[token]
+      : compositeColorOver(resolved[token], resolved.bgPrimary);
+    resolved[token] = ensureColorContrast(solidColor, textSurfaces, 3);
+  }
+
   return resolved;
 }
 
 function getContrastRatio(foreground: string, background: string): number {
-  if (!isValidHexColor(foreground) || !isValidHexColor(background)) return 1;
+  const isSupportedColor = (color: string) =>
+    isValidHexColor(color) ||
+    /^rgba?\(\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*(?:,\s*\d+(?:\.\d+)?\s*)?\)$/i.test(color);
+  if (!isSupportedColor(foreground) || !isSupportedColor(background)) return 1;
+  const opaqueBackground = compositeColorOver(background, "#FFFFFF");
+  const opaqueForeground = compositeColorOver(foreground, opaqueBackground);
   const luminance = (hex: string) => {
     const clean = hex.trim().replace("#", "");
     const full = clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean.slice(0, 6);
@@ -3129,22 +3267,63 @@ function getContrastRatio(foreground: string, background: string): number {
     );
     return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
   };
-  const first = luminance(foreground);
-  const second = luminance(background);
+  const first = luminance(opaqueForeground);
+  const second = luminance(opaqueBackground);
   return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
 }
 
-const CONTRAST_INK_CACHE = new Map<string, "#1A1108" | "#FFFFFF">();
+function compositeColorOver(color: string, background: string): string {
+  const rgba = color.match(/^rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*(?:,\s*(\d+(?:\.\d+)?))?\s*\)$/i);
+  const parsed = rgba
+    ? {
+        r: Number(rgba[1]),
+        g: Number(rgba[2]),
+        b: Number(rgba[3]),
+        a: rgba[4] === undefined ? 1 : Math.max(0, Math.min(1, Number(rgba[4]))),
+      }
+    : parseHexToRgb(color);
+  const base = parseHexToRgb(background);
+  if (!parsed || !base) return background;
+  const alpha = parsed.a ?? 1;
+  return rgbToHex(
+    parsed.r * alpha + base.r * (1 - alpha),
+    parsed.g * alpha + base.g * (1 - alpha),
+    parsed.b * alpha + base.b * (1 - alpha)
+  );
+}
+
+/** Returns the requested foreground when it meets WCAG contrast, otherwise the best readable ink. */
+export function getAccessibleTextColor(
+  foreground: string,
+  background: string,
+  underlay = "#FFFFFF",
+  minimumContrast = 4.5
+): string {
+  const opaqueBackground = compositeColorOver(background, underlay);
+  const opaqueForeground = compositeColorOver(foreground, opaqueBackground);
+  if (getContrastRatio(opaqueForeground, opaqueBackground) >= minimumContrast) {
+    return foreground;
+  }
+
+  const candidates = ["#000000", "#FFFFFF"];
+  return candidates.reduce((best, candidate) =>
+    getContrastRatio(candidate, opaqueBackground) > getContrastRatio(best, opaqueBackground)
+      ? candidate
+      : best
+  );
+}
+
+const CONTRAST_INK_CACHE = new Map<string, "#000000" | "#FFFFFF">();
 const CONTRAST_INK_CACHE_MAX = 256;
 
-export function getContrastInk(bgHex: string | undefined | null): "#1A1108" | "#FFFFFF" {
-  if (!bgHex) return "#1A1108";
+export function getContrastInk(bgHex: string | undefined | null): "#000000" | "#FFFFFF" {
+  if (!bgHex) return "#000000";
   const cached = CONTRAST_INK_CACHE.get(bgHex);
   if (cached !== undefined) return cached;
-  if (!isValidHexColor(bgHex)) return "#1A1108";
+  if (!isValidHexColor(bgHex)) return "#000000";
   const contrastOnWhite = getContrastRatio("#FFFFFF", bgHex);
-  const contrastOnDark = getContrastRatio("#1A1108", bgHex);
-  const result: "#1A1108" | "#FFFFFF" = contrastOnDark >= contrastOnWhite ? "#1A1108" : "#FFFFFF";
+  const contrastOnDark = getContrastRatio("#000000", bgHex);
+  const result: "#000000" | "#FFFFFF" = contrastOnDark >= contrastOnWhite ? "#000000" : "#FFFFFF";
   if (CONTRAST_INK_CACHE.size >= CONTRAST_INK_CACHE_MAX) {
     const firstKey = CONTRAST_INK_CACHE.keys().next().value;
     if (firstKey !== undefined) CONTRAST_INK_CACHE.delete(firstKey);

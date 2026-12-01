@@ -13,6 +13,7 @@ import {
   androidRipple,
   pressableStyle,
   triggerHaptic,
+  getContrastInk,
   type ThemeColors,
 } from "../theme";
 import { ExpandablePillRow } from "../components/ExpandablePillRow";
@@ -1275,12 +1276,12 @@ export function AirtimeDrainTool() {
               borderRadius: 10,
             })}
           >
-            <Ionicons name="call" size={14} color={theme.kenyaBlack} />
+            <Ionicons name="call" size={14} color={getContrastInk(theme.gold)} />
             <Text
               style={{
                 fontSize: 12,
                 fontFamily: "Outfit_800ExtraBold",
-                color: theme.kenyaBlack,
+                color: getContrastInk(theme.gold),
               }}
             >
               Dial Now
@@ -1403,12 +1404,12 @@ export function AirtimeDrainTool() {
               borderRadius: 10,
             })}
           >
-            <Ionicons name="call" size={14} color={theme.kenyaBlack} />
+            <Ionicons name="call" size={14} color={getContrastInk(theme.kenyaGreenLight)} />
             <Text
               style={{
                 fontSize: 12,
                 fontFamily: "Outfit_800ExtraBold",
-                color: theme.kenyaBlack,
+                color: getContrastInk(theme.kenyaGreenLight),
               }}
             >
               Dial Now

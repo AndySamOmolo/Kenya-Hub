@@ -2,7 +2,7 @@ import { ExpandablePillRow } from "../../components/ExpandablePillRow";
 import React, { useState, useMemo } from "react";
 import { Text, View, TextInput, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useTheme, androidRipple, pressableStyle } from "../../theme";
+import { useTheme, androidRipple, pressableStyle, getContrastInk } from "../../theme";
 import { styles } from "./shared";
 import cbcData from "../../shared/data/cbc-curriculum.json";
 
@@ -139,7 +139,7 @@ export function CbcCurriculumTool({ onScrollToTop }: { onScrollToTop?: () => voi
                 <Text
                   style={[
                     styles.langPillText,
-                    { color: active ? theme.kenyaBlack : theme.textPrimary },
+                    { color: active ? getContrastInk(theme.gold) : theme.textPrimary },
                   ]}
                 >
                   Born {yr} ({currentYear - Number(yr)}y)
@@ -197,7 +197,7 @@ export function CbcCurriculumTool({ onScrollToTop }: { onScrollToTop?: () => voi
               <Text
                 style={[
                   styles.langPillText,
-                  { color: active ? theme.kenyaBlack : theme.textPrimary },
+                  { color: active ? getContrastInk(theme.gold) : theme.textPrimary },
                 ]}
               >
                 {l.name}

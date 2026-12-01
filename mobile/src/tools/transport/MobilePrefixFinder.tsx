@@ -2,7 +2,7 @@ import { ExpandablePillRow } from "../../components/ExpandablePillRow";
 import React, { useState, useMemo } from "react";
 import { Text, View, TextInput, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useDynamicStyles, triggerHaptic } from "../../theme";
+import { useDynamicStyles, triggerHaptic, getContrastInk } from "../../theme";
 import { createStyles } from "./shared";
 import prefixesData from "../../shared/data/mobile-prefixes.json";
 
@@ -174,7 +174,7 @@ export function MobilePrefixFinder() {
                 style={{
                   fontSize: 11,
                   fontWeight: "700",
-                  color: active ? theme.kenyaBlack : theme.textSecondary,
+                  color: active ? getContrastInk(theme.gold) : theme.textSecondary,
                 }}
               >
                 {tabName.split("(")[0].trim()}

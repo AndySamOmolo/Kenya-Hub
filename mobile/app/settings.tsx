@@ -6,7 +6,7 @@ import { AndroidTopAppBar, KenyaStripe, triggerHaptic, useTheme } from "../src/t
 import { ThemeSettingsView } from "../src/components/ThemeSettingsView";
 import { ThemedIcon } from "../src/components/ThemedIcon";
 import { useAppLanguage } from "../src/lib/i18n";
-import { getContrastInk } from "../src/lib/theme-engine";
+import { getAccessibleTextColor, getContrastInk } from "../src/lib/theme-engine";
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -35,7 +35,16 @@ export default function SettingsScreen() {
         ]}
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
-          <ThemedIcon name="language-outline" size={18} color={theme.gold} />
+          <ThemedIcon
+            name="language-outline"
+            size={18}
+            color={getAccessibleTextColor(
+              theme.gold,
+              theme.surfaceContainer,
+              theme.bgPrimary,
+              3
+            )}
+          />
           <View style={{ flex: 1 }}>
             <Text style={{ color: theme.textPrimary, fontSize: 13, fontWeight: "700" }}>
               {t("lang.title")}
@@ -55,6 +64,9 @@ export default function SettingsScreen() {
                   triggerHaptic(6);
                   setLanguage(lang);
                 }}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={`Use ${lang === "en" ? "English" : "Kiswahili"}`}
                 style={[
                   styles.langPill,
                   {
@@ -65,7 +77,13 @@ export default function SettingsScreen() {
               >
                 <Text
                   style={{
-                    color: active ? getContrastInk(theme.gold) : theme.textSecondary,
+                    color: active
+                      ? getAccessibleTextColor(
+                          getContrastInk(theme.gold),
+                          theme.gold,
+                          theme.bgPrimary
+                        )
+                      : theme.textSecondary,
                     fontSize: 12,
                     fontWeight: "700",
                   }}
@@ -100,6 +118,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   langPill: {
+    minHeight: 44,
+    justifyContent: "center",
     paddingHorizontal: 11,
     paddingVertical: 6,
     borderRadius: 999,

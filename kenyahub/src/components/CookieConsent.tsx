@@ -171,12 +171,12 @@ export function applyGoogleConsent(prefs: CookiePreferences) {
   }
 
   if (typeof window.gtag === "function") {
-    const adState = prefs.advertising ? "granted" : "denied";
+    const adStorage = prefs.advertising ? "granted" : "denied";
     window.gtag("consent", "update", {
       analytics_storage: prefs.analytics ? "granted" : "denied",
-      ad_storage: adState,
-      ad_user_data: adState,
-      ad_personalization: adState,
+      ad_storage: adStorage,
+      ad_user_data: "denied",
+      ad_personalization: "denied",
     });
   }
 
@@ -285,7 +285,7 @@ export default function CookieConsent() {
                 Manage cookie preferences
               </p>
               <p className="text-[0.7rem] text-text-secondary mt-0.5 leading-relaxed">
-                Essential storage is always active. Choose optional GA4 analytics preferences. Ad requests stay disabled until you accept advertising cookies. Where displayed, Google's Privacy &amp; Messaging dialog provides additional regional choices.{" "}
+                Essential storage is always active. Choose analytics and advertising separately. Advertising requests stay disabled until enabled and are non-personalized; personalized advertising remains disabled.{" "}
                 <a
                   href="https://policies.google.com/technologies/partner-sites"
                   target="_blank"
@@ -320,6 +320,21 @@ export default function CookieConsent() {
                 aria-label="Analytics cookies"
               />
             </label>
+            <label className="flex items-center justify-between gap-2 rounded-xl border border-border bg-bg-elevated/50 px-3 py-2 cursor-pointer">
+              <span>
+                <span className="block text-xs font-semibold text-text-primary">Advertising</span>
+                <span className="block text-[0.65rem] text-text-muted">Non-personalized Google ads</span>
+              </span>
+              <input
+                type="checkbox"
+                checked={preferences.advertising}
+                onChange={(event) =>
+                  setPreferences((current) => ({ ...current, advertising: event.target.checked }))
+                }
+                className="accent-gold"
+                aria-label="Non-personalized advertising"
+              />
+            </label>
           </div>
           <div className="flex justify-end gap-2">
             <button
@@ -343,7 +358,7 @@ export default function CookieConsent() {
           <div className="flex items-center gap-2 min-w-0">
             <Cookie className="w-4 h-4 text-gold shrink-0" aria-hidden="true" />
             <p className="text-xs text-text-secondary leading-snug sm:truncate">
-              KenyaHub uses cookies for analytics &amp; Google AdSense ads. See our{" "}
+              Optional analytics and non-personalized Google AdSense ads use cookies only after your choice. See our{" "}
               <a href="/privacy/" className="text-gold hover:underline font-medium">
                 Privacy Policy
               </a>

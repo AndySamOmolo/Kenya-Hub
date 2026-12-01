@@ -14,6 +14,7 @@ import {
   androidRipple,
   pressableStyle,
   triggerHaptic,
+  getContrastInk,
   hexToRgba,
 } from "../theme";
 
@@ -501,12 +502,12 @@ export function MatatuMap({
           <Ionicons
             name={interactivePan ? "move" : "hand-left-outline"}
             size={13}
-            color={interactivePan ? theme.kenyaBlack : theme.gold}
+            color={interactivePan ? getContrastInk(theme.gold) : theme.gold}
           />
           <Text
             style={[
               styles.mapControlText,
-              { color: interactivePan ? theme.kenyaBlack : theme.textPrimary },
+              { color: interactivePan ? getContrastInk(theme.gold) : theme.textPrimary },
             ]}
           >
             {interactivePan ? "Pan Unlocked" : "Tap to Pan Map"}

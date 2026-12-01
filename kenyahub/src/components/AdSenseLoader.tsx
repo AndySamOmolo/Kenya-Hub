@@ -8,9 +8,14 @@ const MIN_PUBLISHER_TEXT_CHARS = 800;
 const ADSENSE_SCRIPT_SRC =
   "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5895990873842803";
 
+type AdSenseQueue = Record<string, unknown>[] & {
+  pauseAdRequests?: number;
+  requestNonPersonalizedAds?: number;
+};
+
 declare global {
   interface Window {
-    adsbygoogle?: Record<string, unknown>[];
+    adsbygoogle?: AdSenseQueue;
   }
 }
 
@@ -140,9 +145,9 @@ export default function AdSenseLoader() {
 
     const setAdSensePausedState = (paused: boolean) => {
       try {
-        const ads = (window.adsbygoogle = (window.adsbygoogle || []) as unknown as Record<string, unknown>[] & {
-          pauseAdRequests?: number;
-        });
+        const ads = (window.adsbygoogle = window.adsbygoogle || []);
+        // This custom consent flow is not a TCF CMP, so keep web ad requests non-personalized.
+        ads.requestNonPersonalizedAds = 1;
         if (lastPausedRef.current !== paused) {
           ads.pauseAdRequests = paused ? 1 : 0;
           lastPausedRef.current = paused;

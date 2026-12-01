@@ -21,7 +21,9 @@ import {
   androidRipple,
   pressableStyle,
   triggerHaptic,
+  getContrastInk,
 } from "../theme";
+import { getAccessibleTextColor } from "../lib/theme-engine";
 
 import {
   ALL_DICT_METAS,
@@ -92,9 +94,9 @@ function buildAudioRecorderHtml(bgColor: string, cardColor: string, textColor: s
   .box { background: ${cardColor}; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
   .row { display: flex; align-items: center; gap: 8px; }
   button { border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; font-size: 13px; cursor: pointer; }
-  #recBtn { background: ${goldColor}; color: #1A1108; flex: 1; }
+  #recBtn { background: ${goldColor}; color: ${getContrastInk(goldColor)}; flex: 1; }
   #recBtn.recording { background: #dc2626; color: #ffffff; }
-  .status { font-size: 12px; opacity: 0.85; }
+  .status { font-size: 12px; }
   audio { width: 100%; height: 34px; display: none; }
 </style>
 </head>
@@ -442,6 +444,35 @@ export function KenyanTranslatorTool({
   const deferredCategoryFilter = useDeferredValue(categoryFilter);
   const [searchPage, setSearchPage] = useState(1);
   const [audioOnly, setAudioOnly] = useState(false);
+  const audioFilterBackground = "rgba(56,189,248,0.18)";
+  const audioFilterTextColor = getAccessibleTextColor(
+    "#38BDF8",
+    audioFilterBackground,
+    theme.bgPrimary
+  );
+  const audioFilterIconColor = getAccessibleTextColor(
+    "#38BDF8",
+    audioFilterBackground,
+    theme.bgPrimary,
+    3
+  );
+  const audioFilterBorderColor = audioFilterIconColor;
+  const browseAudioBackground =
+    activeCategory === "__audio__"
+      ? "rgba(56,189,248,0.22)"
+      : "rgba(56,189,248,0.10)";
+  const browseAudioTextColor = getAccessibleTextColor(
+    "#38BDF8",
+    browseAudioBackground,
+    theme.bgPrimary
+  );
+  const browseAudioIconColor = getAccessibleTextColor(
+    "#38BDF8",
+    browseAudioBackground,
+    theme.bgPrimary,
+    3
+  );
+  const browseAudioBorderColor = browseAudioIconColor;
 
   useEffect(() => {
     setCategoryPage(1);
@@ -1446,7 +1477,7 @@ export function KenyanTranslatorTool({
                   style={[
                     styles.langChipText,
                     sourceLanguage === "english" && {
-                      color: theme.kenyaBlack,
+                      color: getContrastInk(theme.gold),
                       fontFamily: "Outfit_800ExtraBold",
                     },
                   ]}
@@ -1475,7 +1506,7 @@ export function KenyanTranslatorTool({
                       style={[
                         styles.langChipText,
                         active && {
-                          color: theme.kenyaBlack,
+                          color: getContrastInk(theme.gold),
                           fontFamily: "Outfit_800ExtraBold",
                         },
                       ]}
@@ -1508,7 +1539,7 @@ export function KenyanTranslatorTool({
                   style={[
                     styles.langChipText,
                     targetLanguage === "all" && {
-                      color: theme.kenyaBlack,
+                      color: getContrastInk(theme.gold),
                       fontFamily: "Outfit_800ExtraBold",
                     },
                   ]}
@@ -1533,7 +1564,7 @@ export function KenyanTranslatorTool({
                   style={[
                     styles.langChipText,
                     targetLanguage === "english" && {
-                      color: theme.kenyaBlack,
+                      color: getContrastInk(theme.gold),
                       fontFamily: "Outfit_800ExtraBold",
                     },
                   ]}
@@ -1562,7 +1593,7 @@ export function KenyanTranslatorTool({
                       style={[
                         styles.langChipText,
                         active && {
-                          color: theme.kenyaBlack,
+                          color: getContrastInk(theme.gold),
                           fontFamily: "Outfit_800ExtraBold",
                         },
                       ]}
@@ -1660,12 +1691,12 @@ export function KenyanTranslatorTool({
                       paddingVertical: 5,
                       borderRadius: 999,
                       borderWidth: 1,
-                      borderColor: audioOnly ? "#38BDF8" : theme.border,
-                      backgroundColor: audioOnly ? "rgba(56,189,248,0.18)" : theme.bgCard,
+                      borderColor: audioOnly ? audioFilterBorderColor : theme.border,
+                      backgroundColor: audioOnly ? audioFilterBackground : theme.bgCard,
                     }}
                   >
-                    <Ionicons name="volume-high-outline" size={13} color={audioOnly ? "#38BDF8" : theme.textSecondary} />
-                    <Text style={[{ fontSize: 11.5, fontWeight: "700", color: audioOnly ? "#38BDF8" : theme.textSecondary }, { flexShrink: 1 }]}>
+                    <Ionicons name="volume-high-outline" size={13} color={audioOnly ? audioFilterIconColor : theme.textSecondary} />
+                    <Text style={[{ fontSize: 11.5, fontWeight: "700", color: audioOnly ? audioFilterTextColor : theme.textSecondary }, { flexShrink: 1 }]}>
                       With Audio ({audioSearchCount})
                     </Text>
                   </Pressable>
@@ -1742,7 +1773,11 @@ export function KenyanTranslatorTool({
                             style={[
                               styles.popularWordText,
                               {
-                                color: theme.gold,
+                                color: getAccessibleTextColor(
+                                  theme.gold,
+                                  theme.bgElevated,
+                                  theme.bgPrimary
+                                ),
                                 fontFamily: "Outfit_700Bold",
                               },
                             ]}
@@ -1764,7 +1799,7 @@ export function KenyanTranslatorTool({
                     <Ionicons
                       name="add-circle-outline"
                       size={18}
-                      color="#1A1108"
+                      color={getContrastInk(theme.gold)}
                     />
                     <Text style={styles.contributeBtnText}>
                       Add &ldquo;{searchQuery}&rdquo;
@@ -1965,7 +2000,7 @@ export function KenyanTranslatorTool({
                     style={[
                       styles.langChipText,
                       active && {
-                        color: theme.kenyaBlack,
+                        color: getContrastInk(theme.gold),
                         fontFamily: "Outfit_800ExtraBold",
                       },
                     ]}
@@ -1990,14 +2025,14 @@ export function KenyanTranslatorTool({
                 style={pressableStyle([
                   styles.catPill,
                   {
-                    borderColor: activeCategory === "__audio__" ? "#38BDF8" : "rgba(56,189,248,0.45)",
-                    backgroundColor: activeCategory === "__audio__" ? "rgba(56,189,248,0.22)" : "rgba(56,189,248,0.10)",
+                    borderColor: browseAudioBorderColor,
+                    backgroundColor: browseAudioBackground,
                   },
                 ])}
               >
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-                  <Ionicons name="volume-high-outline" size={13} color="#38BDF8" />
-                  <Text style={[styles.catPillText, { color: "#38BDF8", fontWeight: "700" }, { flexShrink: 1 }]}>
+                  <Ionicons name="volume-high-outline" size={13} color={browseAudioIconColor} />
+                  <Text style={[styles.catPillText, { color: browseAudioTextColor, fontWeight: "700" }, { flexShrink: 1 }]}>
                     With Audio ({browseAudioEntries.length.toLocaleString("en-KE")})
                   </Text>
                 </View>
@@ -2031,13 +2066,13 @@ export function KenyanTranslatorTool({
                     <DynamicIcon
                       emoji={c.icon}
                       size={13}
-                      color={active ? theme.kenyaBlack : theme.gold}
+                      color={active ? getContrastInk(theme.gold) : theme.gold}
                     />
                     <Text
                       style={[
                         styles.catPillText,
                         active && {
-                          color: theme.kenyaBlack,
+                          color: getContrastInk(theme.gold),
                           fontFamily: "Outfit_800ExtraBold",
                         },
                       , { flexShrink: 1 }]}
@@ -2436,7 +2471,7 @@ export function KenyanTranslatorTool({
                               style={{
                                 fontSize: 12,
                                 fontWeight: "600",
-                                color: active ? "#1A1108" : theme.textPrimary,
+                                color: active ? getContrastInk(theme.gold) : theme.textPrimary,
                               }}
                             >
                               {cleanName}
@@ -2489,7 +2524,7 @@ export function KenyanTranslatorTool({
                               style={{
                                 fontSize: 12,
                                 fontWeight: "600",
-                                color: active ? "#1A1108" : theme.textPrimary,
+                                color: active ? getContrastInk(theme.gold) : theme.textPrimary,
                               }}
                             >
                               {langName}
@@ -2969,7 +3004,7 @@ export function KenyanTranslatorTool({
                     },
                   ]}
                 >
-                  <Ionicons name="send-outline" size={16} color="#1A1108" />
+                  <Ionicons name="send-outline" size={16} color={getContrastInk(theme.gold)} />
                   <Text style={styles.submitBtnText}>
                     {contribSubmitting
                       ? tApp("contrib.submitting")

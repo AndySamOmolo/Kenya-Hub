@@ -159,14 +159,14 @@ export default function PrivacyPage() {
             4. Google AdSense, DoubleClick DART Cookies &amp; Third-Party Advertising
           </h2>
           <p>
-            KenyaHub uses <strong className="text-text-primary">Google AdSense</strong> (Publisher ID: <code className="px-1.5 py-0.5 rounded bg-bg-elevated text-gold text-xs font-mono">ca-pub-5895990873842803</code>) to display advertisements on content pages when advertising consent is granted. Revenue from these advertisements supports our hosting, statutory research, and ongoing maintenance of free public tools.
+            KenyaHub uses <strong className="text-text-primary">Google AdSense</strong> (Publisher ID: <code className="px-1.5 py-0.5 rounded bg-bg-elevated text-gold text-xs font-mono">ca-pub-5895990873842803</code>) to display ads on eligible content pages only after advertising consent is granted. Our web ad requests explicitly ask for non-personalized ads; this consent flow does not grant consent for personalized advertising or ad-related user data. Revenue from these advertisements supports our hosting, statutory research, and ongoing maintenance of free public tools.
           </p>
           <ul className="mt-3 space-y-2.5 ml-4 list-disc text-text-muted">
             <li>
-              <strong className="text-text-secondary">Third-Party Vendor Cookies:</strong> Third-party vendors, including Google, use cookies (such as the Google advertising and DoubleClick DART cookies) to serve ads based on a user&apos;s prior visits to KenyaHub or other websites on the internet.
+              <strong className="text-text-secondary">Third-Party Vendor Cookies:</strong> Third-party vendors, including Google, may use cookies (such as Google advertising cookies) for ad delivery, fraud prevention, frequency capping, and aggregated reporting. Although vendors may use cookies to personalize ads based on prior visits to this or other websites, KenyaHub&apos;s web requests explicitly ask for non-personalized ads.
             </li>
             <li>
-              <strong className="text-text-secondary">Use of Advertising Cookies:</strong> Google&apos;s use of advertising cookies enables it and its partners to serve advertisements to our users based on their visit to KenyaHub and/or other sites on the Internet.
+              <strong className="text-text-secondary">Advertising Consent:</strong> Ad requests remain disabled until you opt in to advertising. Our web consent controls keep personalized advertising and ad-related user-data consent disabled; you can change your advertising choice at any time using the cookie preferences control below.
             </li>
             <li>
               <strong className="text-text-secondary">How Google Uses Partner Data:</strong> To learn more about how Google collects and processes data when you visit websites or apps that use Google services, please review Google&apos;s official disclosure:{" "}

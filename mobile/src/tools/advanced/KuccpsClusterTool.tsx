@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback } from "react";
 import { Text, View, Pressable } from "react-native";
-import { useTheme, pressableStyle, triggerHaptic } from "../../theme";
+import { useTheme, pressableStyle, triggerHaptic, getContrastInk } from "../../theme";
 import { styles } from "./shared";
 import kuccpsData from "../../shared/data/kuccps-clusters.json";
 
@@ -80,7 +80,7 @@ const SubjectGradeCard = React.memo(function SubjectGradeCard({
                 style={[
                   styles.gradeBtnText,
                   {
-                    color: active ? theme.kenyaBlack : theme.textPrimary,
+                    color: active ? getContrastInk(theme.gold) : theme.textPrimary,
                   },
                 ]}
               >
@@ -455,7 +455,7 @@ export function KuccpsClusterTool({
                   {
                     color:
                       sortBy === opt.key
-                        ? theme.kenyaBlack
+                        ? getContrastInk(theme.gold)
                         : theme.textSecondary,
                   },
                 ]}

@@ -3,7 +3,7 @@ import { DynamicIcon } from "../../components/DynamicIcon";
 import React, { useDeferredValue, useState, useMemo, useEffect, useRef } from "react";
 import { Text, View, TextInput, Pressable, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useDynamicStyles } from "../../theme";
+import { useDynamicStyles, getContrastInk } from "../../theme";
 import { createStyles, daysUntilHoliday } from "./shared";
 import finesData from "../../shared/data/traffic-fines.json";
 
@@ -80,7 +80,7 @@ export function TrafficFinesTool({ onScrollToTop }: { onScrollToTop?: () => void
           <Text
             style={[
               styles.categoryChipText,
-              { color: selectedCat === "all" ? theme.kenyaBlack : theme.textPrimary },
+              { color: selectedCat === "all" ? getContrastInk(theme.gold) : theme.textPrimary },
             ]}
           >
             All Categories
@@ -101,11 +101,11 @@ export function TrafficFinesTool({ onScrollToTop }: { onScrollToTop?: () => void
               ]}
             >
               <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-                <DynamicIcon emoji={cat.icon} size={13} color={active ? theme.kenyaBlack : theme.gold} />
+                <DynamicIcon emoji={cat.icon} size={13} color={active ? getContrastInk(theme.gold) : theme.gold} />
                 <Text
                   style={[
                     styles.categoryChipText,
-                    { color: active ? theme.kenyaBlack : theme.textPrimary },
+                    { color: active ? getContrastInk(theme.gold) : theme.textPrimary },
                   , { flexShrink: 1 }]}
                 >
                   {cat.name}

@@ -17,6 +17,7 @@ import {
   DEFAULT_THEME_CONFIG,
   THEME_PRESETS,
   diffThemeConfig,
+  getAccessibleTextColor,
   getContrastInk,
   hexToRgba,
   resolveFontPairFamilies,
@@ -911,16 +912,17 @@ export function ThemeSettingsView() {
     deleteSavedTheme,
   } = useSavedThemes();
 
-  const [previewMode, setPreviewMode] = useState<PreviewMode>("mini-app");
+  const [previewMode, setPreviewMode] = useState<PreviewMode>("hide");
   const [peekingDefault, setPeekingDefault] = useState<boolean>(false);
   const [previewActivePill, setPreviewActivePill] = useState<number>(0);
   const [previewActiveTab, setPreviewActiveTab] = useState<number>(0);
 
   const [settingsQuery, setSettingsQuery] = useState<string>("");
+  const settingsScrollRef = useRef<ScrollView>(null);
   const deferredQuery = useDeferredValue(settingsQuery);
   const [activeFilter, setActiveFilter] = useState<FilterKey>("all");
   const [openSections, setOpenSections] = useState<Record<AccordionKey, boolean>>({
-    makeovers: true,
+    makeovers: false,
     atlas: false,
     presets: false,
     colors: false,
@@ -1115,12 +1117,14 @@ export function ThemeSettingsView() {
   const handleSettingsQueryChange = useCallback((text: string) => {
     setSettingsQuery(text);
     setActiveFilter((prev) => (prev !== "all" ? "all" : prev));
+    settingsScrollRef.current?.scrollTo({ y: 0, animated: false });
   }, []);
 
   const handleClearSearch = useCallback(() => {
     doHaptic();
     setSettingsQuery("");
     setActiveFilter("all");
+    settingsScrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [doHaptic]);
 
   const handleJumpToSearchSection = useCallback(
@@ -1343,7 +1347,33 @@ export function ThemeSettingsView() {
     "Balanced"
   );
 
-  const onGoldInk = getContrastInk(theme.gold);
+  const onGoldInk = getAccessibleTextColor(
+    getContrastInk(theme.gold),
+    theme.gold,
+    theme.bgPrimary
+  );
+  const primaryContainerInk = getAccessibleTextColor(
+    theme.onPrimaryContainer,
+    theme.primaryContainer,
+    theme.surfaceContainer
+  );
+  const primaryContainerAccentIcon = getAccessibleTextColor(
+    theme.gold,
+    theme.primaryContainer,
+    theme.surfaceContainer,
+    3
+  );
+  const accentOnSurface = getAccessibleTextColor(theme.gold, theme.surfaceContainer);
+  const successOnSurface = getAccessibleTextColor(
+    theme.kenyaGreenLight,
+    theme.surfaceContainer
+  );
+  const dangerOnSurface = getAccessibleTextColor(
+    theme.kenyaRedLight,
+    theme.surfaceContainerLow,
+    theme.bgPrimary,
+    3
+  );
   const isVisible = (key: AccordionKey) => {
     if (isSearching && !searchResults.matchedSections.has(key)) {
       return false;
@@ -1368,12 +1398,21 @@ export function ThemeSettingsView() {
         {/* Dock Header: Mode Toggle + Hold to Peek Default */}
         <View style={styles.dockHeaderRow}>
           <View style={styles.dockTitleCluster}>
-            <Feather name="eye" size={12} color={theme.gold} />
+            <Feather
+              name="eye"
+              size={12}
+              color={getAccessibleTextColor(
+                theme.gold,
+                theme.surfaceContainerLow,
+                theme.bgPrimary,
+                3
+              )}
+            />
             <Text
               style={[styles.dockEyebrow, { color: theme.textSecondary }]}
               numberOfLines={1}
             >
-              {peekingDefault ? "DEFAULT" : "PREVIEW"}
+              {peekingDefault ? "DEFAULT" : previewMode === "hide" ? "SETTINGS" : "PREVIEW"}
             </Text>
           </View>
 
@@ -1431,6 +1470,7 @@ export function ThemeSettingsView() {
                     }}
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
+                    accessibilityLabel={`Preview ${localizeOptionLabel(opt.value, opt.label, appLang)}`}
                     style={[
                       styles.previewModeBtn,
                       active && { backgroundColor: theme.gold },
@@ -1498,7 +1538,7 @@ export function ThemeSettingsView() {
                 styles.diffCountText,
                 {
                   color:
-                    diffChips.length > 0 ? theme.gold : theme.textSecondary,
+                    diffChips.length > 0 ? primaryContainerInk : theme.textSecondary,
                 },
               ]}
             >
@@ -1544,7 +1584,12 @@ export function ThemeSettingsView() {
                     <Ionicons
                       name="close-circle"
                       size={12}
-                      color={theme.textMuted}
+                      color={getAccessibleTextColor(
+                        theme.textMuted,
+                        theme.surfaceContainer,
+                        theme.bgPrimary,
+                        3
+                      )}
                     />
                   </View>
                 </Pressable>
@@ -1561,8 +1606,30 @@ export function ThemeSettingsView() {
         </View>
       </View>
 
+      <View
+        style={[
+          styles.pinnedSearchBar,
+          {
+            backgroundColor: theme.bgPrimary,
+            borderBottomColor: theme.outlineVariant,
+          },
+        ]}
+      >
+        <SettingsSearchBar
+          query={settingsQuery}
+          onChangeQuery={handleSettingsQueryChange}
+          onClear={handleClearSearch}
+          isSearching={isSearching}
+          matchedSectionCount={searchResults.matchedSections.size}
+          matchedEntries={searchResults.matchedEntries}
+          onJumpToSection={handleJumpToSearchSection}
+          theme={theme}
+        />
+      </View>
+
       {/* Main Scrollable Settings Controls (key forces re-render on theme config change) */}
       <ScrollView
+        ref={settingsScrollRef}
         key={`settings-scroll-${themeConfigVersion}`}
         style={[styles.scroll, { backgroundColor: theme.bgPrimary }]}
         contentContainerStyle={styles.scrollContent}
@@ -1688,18 +1755,6 @@ export function ThemeSettingsView() {
             </Pressable>
           </View>
 
-          {/* 1b. Instant Settings Search Bar */}
-          <SettingsSearchBar
-            query={settingsQuery}
-            onChangeQuery={handleSettingsQueryChange}
-            onClear={handleClearSearch}
-            isSearching={isSearching}
-            matchedSectionCount={searchResults.matchedSections.size}
-            matchedEntries={searchResults.matchedEntries}
-            onJumpToSection={handleJumpToSearchSection}
-            theme={theme}
-          />
-
           {/* 2. Slim Quick-Filter Bar + Expand/Collapse All */}
           <View style={styles.filterToolbar}>
             <ScrollView
@@ -1775,8 +1830,8 @@ export function ThemeSettingsView() {
                   },
                 ]}
               >
-                <Feather name="shuffle" size={12} color={theme.onPrimaryContainer} />
-                <Text style={[styles.expandAllLabel, { color: theme.onPrimaryContainer }, { flexShrink: 1 }]}>
+                <Feather name="shuffle" size={12} color={primaryContainerInk} />
+                <Text style={[styles.expandAllLabel, { color: primaryContainerInk }, { flexShrink: 1 }]}>
                   {appLang === "sw" ? "Bahati" : "Surprise"}
                 </Text>
               </View>
@@ -1803,7 +1858,12 @@ export function ThemeSettingsView() {
                 <Feather
                   name={allExpanded ? "chevrons-up" : "chevrons-down"}
                   size={13}
-                  color={theme.gold}
+                  color={getAccessibleTextColor(
+                    theme.gold,
+                    theme.surfaceContainer,
+                    theme.bgPrimary,
+                    3
+                  )}
                 />
                 <Text
                   style={[styles.expandAllLabel, { color: theme.textPrimary }, { flexShrink: 1 }]}
@@ -1852,7 +1912,7 @@ export function ThemeSettingsView() {
                   ]}
                 >
                   <Text
-                    style={[styles.searchClearBtnText, { color: theme.gold }]}
+                    style={[styles.searchClearBtnText, { color: primaryContainerInk }]}
                   >
                     Clear Search
                   </Text>
@@ -1917,7 +1977,16 @@ export function ThemeSettingsView() {
                             <Ionicons
                               name={(profile.icon ?? "color-palette-outline") as keyof typeof Ionicons.glyphMap}
                               size={14}
-                              color={isActive ? onGoldInk : theme.gold}
+                              color={
+                                isActive
+                                  ? onGoldInk
+                                  : getAccessibleTextColor(
+                                      theme.gold,
+                                      theme.surfaceContainerHigh,
+                                      theme.bgPrimary,
+                                      3
+                                    )
+                              }
                             />
                           </View>
                           <View style={styles.swatchDotsRow}>
@@ -1951,7 +2020,7 @@ export function ThemeSettingsView() {
                             <Ionicons
                               name="checkmark-circle"
                               size={15}
-                              color={theme.gold}
+                              color={primaryContainerAccentIcon}
                             />
                           )}
                         </View>
@@ -1977,7 +2046,7 @@ export function ThemeSettingsView() {
                   { borderTopColor: theme.outlineVariant },
                 ]}
               >
-                <Text style={[styles.saveThemeEyebrow, { color: theme.gold }]}>
+                <Text style={[styles.saveThemeEyebrow, { color: accentOnSurface }]}>
                   SAVE CURRENT CUSTOMIZED THEME
                 </Text>
                 <Text
@@ -2034,7 +2103,7 @@ export function ThemeSettingsView() {
                   <Text
                     style={[
                       styles.saveThemeFeedback,
-                      { color: theme.kenyaGreenLight },
+                      { color: successOnSurface },
                     ]}
                   >
                     {saveThemeFeedback}
@@ -2108,7 +2177,7 @@ export function ThemeSettingsView() {
                             <Text
                               style={[
                                 styles.savedThemeApplyText,
-                                { color: theme.gold },
+                                { color: primaryContainerInk },
                               ]}
                             >
                               Apply
@@ -2124,7 +2193,7 @@ export function ThemeSettingsView() {
                           <Ionicons
                             name="trash-outline"
                             size={16}
-                            color={theme.kenyaRedLight}
+                            color={dangerOnSurface}
                           />
                         </Pressable>
                       </View>
@@ -2206,7 +2275,7 @@ export function ThemeSettingsView() {
                         <Text
                           style={[
                             styles.presetFilterLabel,
-                            { color: act ? theme.gold : theme.textSecondary },
+                            { color: act ? primaryContainerInk : theme.textSecondary },
                           ]}
                         >
                           {f.label}
@@ -2232,7 +2301,7 @@ export function ThemeSettingsView() {
                           backgroundColor: presetFullTransform ? theme.gold : "transparent",
                         }}
                       >
-                        <Text style={{ fontSize: 10.5, fontWeight: "800", color: presetFullTransform ? getContrastInk(theme.gold) : theme.textSecondary }}>
+                        <Text style={{ fontSize: 10.5, fontWeight: "800", color: presetFullTransform ? onGoldInk : theme.textSecondary }}>
                           Full Look
                         </Text>
                       </Pressable>
@@ -2244,7 +2313,7 @@ export function ThemeSettingsView() {
                           backgroundColor: !presetFullTransform ? theme.gold : "transparent",
                         }}
                       >
-                        <Text style={{ fontSize: 10.5, fontWeight: "800", color: !presetFullTransform ? getContrastInk(theme.gold) : theme.textSecondary }}>
+                        <Text style={{ fontSize: 10.5, fontWeight: "800", color: !presetFullTransform ? onGoldInk : theme.textSecondary }}>
                           Colors Only
                         </Text>
                       </Pressable>
@@ -2297,7 +2366,7 @@ export function ThemeSettingsView() {
                             <Ionicons
                               name="checkmark-circle"
                               size={16}
-                              color={theme.gold}
+                              color={primaryContainerAccentIcon}
                             />
                           )}
                         </View>
@@ -2777,7 +2846,7 @@ export function ThemeSettingsView() {
                           <Text
                             style={[
                               styles.visualSwatchLabel,
-                              { color: active ? theme.gold : theme.textSecondary },
+                              { color: active ? primaryContainerInk : theme.textSecondary },
                             ]}
                             numberOfLines={1}
                           >
@@ -2830,14 +2899,14 @@ export function ThemeSettingsView() {
                             size={18}
                             pack={opt.value}
                             scaleWithTheme={false}
-                            color={active ? theme.gold : theme.textPrimary}
+                            color={active ? primaryContainerAccentIcon : theme.textPrimary}
                             overrideTheme={theme}
                             overrideConfig={themeConfig}
                           />
                           <Text
                             style={[
                               styles.visualSwatchLabel,
-                              { color: active ? theme.gold : theme.textSecondary },
+                              { color: active ? primaryContainerInk : theme.textSecondary },
                             ]}
                             numberOfLines={1}
                           >
@@ -2920,7 +2989,7 @@ export function ThemeSettingsView() {
                   { borderTopColor: theme.outlineVariant },
                 ]}
               >
-                <Text style={[styles.stripDownEyebrow, { color: theme.gold }]}>
+                <Text style={[styles.stripDownEyebrow, { color: accentOnSurface }]}>
                   STRIP-DOWN &amp; VISIBILITY
                 </Text>
 
@@ -2957,12 +3026,12 @@ export function ThemeSettingsView() {
                       <Ionicons
                         name="eye-off-outline"
                         size={13}
-                        color={theme.gold}
+                        color={primaryContainerAccentIcon}
                       />
                       <Text
                         style={[
                           styles.stripDownPresetText,
-                          { color: theme.gold },
+                          { color: primaryContainerInk },
                         ]}
                         numberOfLines={1}
                       >
@@ -3391,10 +3460,10 @@ export function ThemeSettingsView() {
                       <Ionicons
                         name="share-outline"
                         size={14}
-                        color={theme.gold}
+                        color={primaryContainerAccentIcon}
                       />
                       <Text
-                        style={[styles.smallActionText, { color: theme.gold }, { flexShrink: 1 }]}
+                        style={[styles.smallActionText, { color: primaryContainerInk }, { flexShrink: 1 }]}
                       >
                         Share / Copy
                       </Text>
@@ -3453,8 +3522,15 @@ export function ThemeSettingsView() {
                       {
                         color:
                           importStatus.type === "success"
-                            ? theme.kenyaGreenLight
-                            : theme.kenyaRedLight,
+                            ? getAccessibleTextColor(
+                                theme.kenyaGreenLight,
+                                theme.surfaceContainerLow
+                              )
+                            : getAccessibleTextColor(
+                                theme.kenyaRedLight,
+                                theme.surfaceContainerLow,
+                                theme.bgPrimary
+                              ),
                       },
                     ]}
                   >
@@ -3503,12 +3579,12 @@ export function ThemeSettingsView() {
                   <Ionicons
                     name="refresh-outline"
                     size={16}
-                    color={theme.kenyaRedLight}
+                    color={dangerOnSurface}
                   />
                   <Text
                     style={[
                       styles.resetBtnText,
-                      { color: theme.kenyaRedLight },
+                      { color: dangerOnSurface },
                     , { flexShrink: 1 }]}
                   >
                     Reset All to Default
@@ -3548,6 +3624,13 @@ const SettingsSearchBar = React.memo(function SettingsSearchBar({
     () => matchedEntries.slice(0, 12),
     [matchedEntries]
   );
+  const searchAccentIcon = getAccessibleTextColor(
+    theme.gold,
+    theme.surfaceContainer,
+    theme.bgPrimary,
+    3
+  );
+  const searchAccentText = getAccessibleTextColor(theme.gold, theme.bgPrimary);
 
   return (
     <View style={styles.searchBarWrap}>
@@ -3563,7 +3646,7 @@ const SettingsSearchBar = React.memo(function SettingsSearchBar({
         <Ionicons
           name="search-outline"
           size={16}
-          color={query.length > 0 ? theme.gold : theme.textMuted}
+          color={query.length > 0 ? searchAccentIcon : theme.textMuted}
         />
         <TextInput
           value={query}
@@ -3591,7 +3674,7 @@ const SettingsSearchBar = React.memo(function SettingsSearchBar({
       {isSearching && matchedSectionCount > 0 && (
         <View style={styles.searchSummaryRow}>
           <Text
-            style={[styles.searchSummaryCount, { color: theme.gold }]}
+            style={[styles.searchSummaryCount, { color: searchAccentText }]}
             numberOfLines={1}
           >
             {matchedSectionCount} matching{" "}
@@ -3663,7 +3746,27 @@ const MiniAppLivePreview = React.memo(function MiniAppLivePreview({
   onActionPress: () => void;
 }) {
   const monoFont = Platform.OS === "ios" ? "Menlo" : "monospace";
-  const onGold = getContrastInk(previewTheme.gold);
+  const onGold = getAccessibleTextColor(
+    getContrastInk(previewTheme.gold),
+    previewTheme.gold,
+    previewTheme.bgPrimary
+  );
+  const accentTextOnBackdrop = getAccessibleTextColor(
+    previewTheme.gold,
+    previewTheme.bgPrimary
+  );
+
+  const accentIconOnSurface = getAccessibleTextColor(
+    previewTheme.gold,
+    previewTheme.surfaceContainerHigh,
+    previewTheme.bgPrimary,
+    3
+  );
+  const onPrimaryContainer = getAccessibleTextColor(
+    previewTheme.onPrimaryContainer,
+    previewTheme.primaryContainer,
+    previewTheme.surfaceContainerLow
+  );
   const { cardStyle, inputStyle, primaryBtn, secondaryBtn, badgeStyle } = useMemo(
     () => ({
       cardStyle: getThemedCardStyle(previewTheme, previewConfig, previewMetrics),
@@ -3855,7 +3958,13 @@ const MiniAppLivePreview = React.memo(function MiniAppLivePreview({
             color:
               isUnderline || isMinimal || isIndexTabs
                 ? selected
-                  ? previewTheme.gold
+                  ? isIndexTabs
+                    ? getAccessibleTextColor(
+                        previewTheme.gold,
+                        previewTheme.surfaceContainer,
+                        previewTheme.bgPrimary
+                      )
+                    : accentTextOnBackdrop
                   : previewTheme.textSecondary
                 : selected
                 ? onGold
@@ -3901,7 +4010,7 @@ const MiniAppLivePreview = React.memo(function MiniAppLivePreview({
           <Ionicons
             name="chevron-down"
             size={10}
-            color={previewTheme.gold}
+            color={accentIconOnSurface}
           />
         </Pressable>
       );
@@ -3928,7 +4037,7 @@ const MiniAppLivePreview = React.memo(function MiniAppLivePreview({
             }
             hitSlop={6}
           >
-            <Ionicons name="chevron-back" size={11} color={previewTheme.gold} />
+            <Ionicons name="chevron-back" size={11} color={accentIconOnSurface} />
           </Pressable>
           <Text
             style={[{
@@ -3947,7 +4056,7 @@ const MiniAppLivePreview = React.memo(function MiniAppLivePreview({
             <Ionicons
               name="chevron-forward"
               size={11}
-              color={previewTheme.gold}
+              color={accentIconOnSurface}
             />
           </Pressable>
         </View>
@@ -4227,10 +4336,24 @@ const MiniAppLivePreview = React.memo(function MiniAppLivePreview({
           const isFilledBox = indStyle === "filled-box";
           const isBracket = indStyle === "bracket";
           const showTopNotch = active && (isBracket || isTopAccent);
+          const activeTabBackground =
+            active && (isFilledBox || isSegmented)
+              ? isFilledBox
+                ? previewTheme.gold
+                : previewTheme.primaryContainer
+              : isDocked
+              ? previewTheme.surfaceContainer
+              : tbStyle === "minimal"
+              ? previewTheme.bgPrimary
+              : previewTheme.surfaceContainerLow;
           const tabColor = active
             ? isFilledBox
               ? onGold
-              : previewTheme.gold
+              : getAccessibleTextColor(
+                  previewTheme.gold,
+                  activeTabBackground,
+                  previewTheme.surfaceContainerLow
+                )
             : previewTheme.textMuted;
 
           return (
@@ -4381,7 +4504,7 @@ const MiniAppLivePreview = React.memo(function MiniAppLivePreview({
                 fontSize: 7.5,
                 letterSpacing: 0.5,
                 textTransform: "uppercase",
-                color: previewTheme.gold,
+                color: onPrimaryContainer,
                 includeFontPadding: false,
               }}
               numberOfLines={1}
@@ -4440,7 +4563,7 @@ const MiniAppLivePreview = React.memo(function MiniAppLivePreview({
           fontSize: 7.5,
           letterSpacing: 0.8,
           textTransform: "uppercase",
-          color: previewTheme.gold,
+          color: accentTextOnBackdrop,
           includeFontPadding: false,
         }}
         numberOfLines={1}
@@ -4557,7 +4680,14 @@ const MiniAppLivePreview = React.memo(function MiniAppLivePreview({
               <ThemedIcon
                 name="notifications-outline"
                 size={Math.round(11 * miniIconScale)}
-                color={previewTheme.gold}
+                color={getAccessibleTextColor(
+                  previewTheme.gold,
+                  previewConfig.appBarStyle === "accent-tinted"
+                    ? previewTheme.primaryContainer
+                    : previewTheme.surfaceContainerLow,
+                  previewTheme.surfaceContainerLow,
+                  3
+                )}
                 pack={previewConfig.iconPack}
                 scaleWithTheme={false}
                 overrideTheme={previewTheme}
@@ -4661,7 +4791,7 @@ const MiniAppLivePreview = React.memo(function MiniAppLivePreview({
                       <Text
                         style={[
                           styles.miniCategoryTagText,
-                          { color: previewTheme.gold },
+                          { color: onPrimaryContainer },
                         ]}
                         numberOfLines={1}
                       >
@@ -4712,7 +4842,7 @@ const MiniAppLivePreview = React.memo(function MiniAppLivePreview({
                               : previewFonts.bold,
                           fontVariant: ["tabular-nums"],
                           fontSize: 8.5,
-                          color: previewTheme.gold,
+                          color: previewTheme.textPrimary,
                           includeFontPadding: false,
                         }}
                         numberOfLines={1}
@@ -4757,7 +4887,14 @@ const MiniAppLivePreview = React.memo(function MiniAppLivePreview({
                   <Text
                     style={[
                       styles.miniCategoryTagText,
-                      { color: previewTheme.gold, marginBottom: 1 },
+                      {
+                        color: getAccessibleTextColor(
+                          previewTheme.gold,
+                          previewTheme.bgCard,
+                          previewTheme.bgPrimary
+                        ),
+                        marginBottom: 1,
+                      },
                     ]}
                     numberOfLines={1}
                   >
@@ -4797,7 +4934,7 @@ const MiniAppLivePreview = React.memo(function MiniAppLivePreview({
                         : previewFonts.bold,
                     fontVariant: ["tabular-nums"],
                     fontSize: 9,
-                    color: previewTheme.gold,
+                    color: previewTheme.textPrimary,
                     includeFontPadding: false,
                   }}
                 >
@@ -4862,7 +4999,7 @@ const MiniAppLivePreview = React.memo(function MiniAppLivePreview({
                       <Text
                         style={[
                           styles.miniCategoryTagText,
-                          { color: previewTheme.gold },
+                          { color: onPrimaryContainer },
                         ]}
                         numberOfLines={1}
                       >
@@ -4904,7 +5041,7 @@ const MiniAppLivePreview = React.memo(function MiniAppLivePreview({
                         : previewFonts.bold,
                     fontVariant: ["tabular-nums"],
                     fontSize: 9.5,
-                    color: previewTheme.gold,
+                    color: previewTheme.textPrimary,
                     includeFontPadding: false,
                   }, { flexShrink: 1 }]}
                 >
@@ -5114,7 +5251,13 @@ const CardCompactPreview = React.memo(function CardCompactPreview({
                   <Text
                     style={[
                       styles.miniCategoryTagText,
-                      { color: previewTheme.gold },
+                      {
+                        color: getAccessibleTextColor(
+                          previewTheme.onPrimaryContainer,
+                          previewTheme.primaryContainer,
+                          previewTheme.bgCard
+                        ),
+                      },
                     ]}
                     numberOfLines={1}
                   >
@@ -5158,7 +5301,7 @@ const CardCompactPreview = React.memo(function CardCompactPreview({
                     : previewFonts.bold,
                 fontVariant: ["tabular-nums"],
                 fontSize: 11,
-                color: previewTheme.gold,
+                color: previewTheme.textPrimary,
                 includeFontPadding: false,
               }, { flexShrink: 1 }]}
             >
@@ -5289,7 +5432,16 @@ const AccordionCard = React.memo(function AccordionCard({
               },
             ]}
           >
-            <Ionicons name={icon} size={16} color={theme.gold} />
+            <Ionicons
+              name={icon}
+              size={16}
+              color={getAccessibleTextColor(
+                theme.gold,
+                expanded ? theme.primaryContainer : theme.surfaceContainerHigh,
+                theme.surfaceContainer,
+                3
+              )}
+            />
           </View>
           <View style={styles.accordionTitleCol}>
             <Text
@@ -5393,7 +5545,15 @@ const OptionPillGroup = React.memo(function OptionPillGroup<T extends string | n
                 <Text
                   style={[
                     styles.optionPillText,
-                    { color: active ? theme.onPrimaryContainer : theme.textSecondary },
+                    {
+                      color: active
+                        ? getAccessibleTextColor(
+                            theme.onPrimaryContainer,
+                            theme.primaryContainer,
+                            theme.surfaceContainer
+                          )
+                        : theme.textSecondary,
+                    },
                   ]}
                 >
                   {localizeOptionLabel(opt.value, opt.label, appLang)}
@@ -5520,6 +5680,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   peekBtn: {
+    minHeight: 44,
+    justifyContent: "center",
     flexDirection: "row",
     alignItems: "center",
     gap: 3,
@@ -5542,8 +5704,10 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   previewModeBtn: {
-    paddingHorizontal: 7,
-    paddingVertical: 3,
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: 9,
+    paddingVertical: 6,
     borderRadius: 999,
   },
   previewModeText: {
@@ -5652,6 +5816,11 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
     flex: 1,
   },
+  pinnedSearchBar: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
   scroll: {
     flex: 1,
   },
@@ -5687,7 +5856,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   searchInputContainer: {
-    minHeight: 42,
+    minHeight: 48,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
@@ -5722,6 +5891,8 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   searchChipInner: {
+    minHeight: 40,
+    justifyContent: "center",
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 999,
@@ -5777,6 +5948,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 5,
+    minHeight: 44,
     paddingVertical: 7,
     borderRadius: 8,
   },
@@ -5809,6 +5981,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
+    minHeight: 44,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 999,
@@ -5824,6 +5997,8 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   expandAllInner: {
+    minHeight: 44,
+    justifyContent: "center",
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
@@ -5848,6 +6023,7 @@ const styles = StyleSheet.create({
   accordionHeaderRow: {
     flexDirection: "row",
     alignItems: "center",
+    minHeight: 48,
     paddingHorizontal: 12,
     paddingVertical: 10,
     gap: 10,

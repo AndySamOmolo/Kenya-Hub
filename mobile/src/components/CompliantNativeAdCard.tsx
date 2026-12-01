@@ -121,7 +121,7 @@ export function CompliantNativeAdCard() {
       ) : null}
       {nativeAd.callToAction ? (
         <NativeAsset assetType={NativeAssetType.CALL_TO_ACTION}>
-          <Text style={[styles.callToAction, { color: theme.kenyaBlack }]}>
+          <Text style={[styles.callToAction, { color: theme.textPrimary }]}>
             {nativeAd.callToAction}
           </Text>
         </NativeAsset>
